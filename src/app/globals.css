@@ -6318,6 +6318,7 @@ footer.hbf-footer .hbf-footer__inner::after {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: stretch;
     gap: 16px;
     width: 100%;
     min-width: 0;
@@ -6332,6 +6333,7 @@ footer.hbf-footer .hbf-footer__inner::after {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    padding-left: 16px;
   }
 
   footer.hbf-footer .hbf-footer__mail-heading {
