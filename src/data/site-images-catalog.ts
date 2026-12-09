@@ -243,7 +243,7 @@ export const ADMIN_IMAGE_SECTIONS: {
 }[] = [
   { id: "all", label: "Todas las imágenes" },
   { id: "home", label: "Inicio y Marca" },
-  { id: "catalogo", label: "Catálogo (31 productos)" },
+  { id: "catalogo", label: `Catálogo (${PACKAGES_DATA.length} productos)` },
   { id: "quienes-somos", label: "Quiénes Somos" },
   { id: "paginas", label: "FAQs y Contáctanos" },
   { id: "mosaico", label: "Mosaico Inferior" },

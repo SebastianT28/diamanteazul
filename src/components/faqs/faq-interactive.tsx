@@ -41,14 +41,16 @@ const FAQ_GROUPS: FaqGroupData[] = [
           "¿Qué líneas de castillos y toboganes inflables ofrece Diamante Azul?",
         answer: (
           <p>
-            Contamos con tres colecciones principales en nuestro catálogo:{" "}
-            <strong>Línea Dreamy Pastel</strong> (como{" "}
-            <em>Arcoíris Mágico, Castillo de Ensueño, Tobogán de Ensueño</em> y{" "}
-            <em>Mega Circuito Encanto</em>),{" "}
-            <strong>Línea White Trend</strong> (castillos blancos elegantes que
-            incluyen decoración con 100 globos a elección) y{" "}
-            <strong>Diversión a Color</strong> (castillos clásicos, toboganes,
-            circuitos de obstáculos y piscina de pelotas en colores vibrantes).
+            Contamos con tres colecciones principales en nuestros catálogos de
+            Lima y Arequipa: <strong>Línea Dreamy Pastel</strong> (como{" "}
+            <em>
+              Arcoíris Mágico, Castillo de Ensueño, Tobogán de Ensueño, Mega
+              Circuito Encanto
+            </em>{" "}
+            y paquetes combinados), <strong>Línea White Trend</strong> (castillos
+            blancos elegantes con decoración temática de globos en Arequipa y
+            Bubble House en ambas ciudades) y <strong>Diversión a Color</strong>{" "}
+            (castillos clásicos, toboganes gigantes y circuitos de obstáculos).
           </p>
         ),
       },
@@ -64,8 +66,10 @@ const FAQ_GROUPS: FaqGroupData[] = [
               montaje y desmontaje, desinfección completa y personal de apoyo
             </strong>{" "}
             para supervisar el uso adecuado. Si deseas extender la diversión,
-            puedes solicitar <strong>horas adicionales</strong> (desde S/ 50 a
-            S/ 150 por hora según el modelo elegido).
+            puedes solicitar <strong>horas adicionales</strong> (
+            <strong>S/ 80 por hora en Lima</strong> y{" "}
+            <strong>S/ 50 por hora en Arequipa</strong>, o{" "}
+            <strong>S/ 70</strong> en modelos grandes Dreamy de Arequipa).
           </p>
         ),
       },
@@ -76,13 +80,14 @@ const FAQ_GROUPS: FaqGroupData[] = [
         answer: (
           <p>
             Sí. Contamos con modelos compactos ideales para salas amplias,
-            cocheras, terrazas o departamentos —como la{" "}
-            <strong>Piscina Inflable de Pelotas (2.4m × 2.4m)</strong>, el{" "}
-            <strong>Soft Play (3m × 3m)</strong>, las{" "}
-            <strong>Camas Saltarinas</strong> y los{" "}
-            <strong>Castillos de 3m × 3m</strong>—, así como castillos medianos y
-            grandes circuitos de hasta <strong>15 metros de largo</strong> para
-            jardines, parques, condominios y colegios.
+            cocheras, terrazas o jardines interiores —como las{" "}
+            <strong>Camas Saltarinas (desde 2.4m de diámetro)</strong>, la{" "}
+            <strong>Bubble House (3m)</strong> y, en nuestra sede de Arequipa, la{" "}
+            <strong>Piscina Inflable de Pelotas (3m × 3m)</strong>, el{" "}
+            <strong>Soft Play (3m × 4m)</strong> y los{" "}
+            <strong>Castillos de 3m × 3m</strong>—, así como grandes circuitos de
+            <strong> 9 a 15 metros de largo</strong> para jardines amplios,
+            parques, condominios y colegios.
           </p>
         ),
       },
@@ -92,13 +97,15 @@ const FAQ_GROUPS: FaqGroupData[] = [
           "¿Qué incluye la decoración con globos en la Línea White Trend y en la Bubble House?",
         answer: (
           <p>
-            Tanto nuestros castillos de la <strong>Línea White Trend</strong>{" "}
-            (<em>Castillo Blanco Clásico, Castillo Blanco con Piscina de Pelotas</em>{" "}
-            y <em>Castillo Blanco con Tobogán</em>) como la{" "}
-            <strong>Bubble House</strong> incluyen una decoración con{" "}
-            <strong>100 globos de 2 a 3 colores a elección del cliente</strong>,
-            además de pelotas internas y personal de apoyo permanente para que
-            armonicen con la temática de tu fiesta.
+            En <strong>Arequipa</strong>, los castillos de la{" "}
+            <strong>Línea White Trend</strong> incluyen una pequeña decoración
+            con globos acorde a la temática de tu fiesta, y la{" "}
+            <strong>Bubble House</strong> (disponible en 3m y 4m) incluye globos
+            interiores renovados permanentemente, arco de globos externo y staff
+            durante todo el evento. En <strong>Lima</strong>, la{" "}
+            <strong>Bubble House (3m)</strong> incluye globos interiores
+            renovados permanentemente y staff (y puedes añadir el arco de globos
+            externo opcional por <strong>S/ 80 adicionales</strong>).
           </p>
         ),
       },
@@ -117,31 +124,36 @@ const FAQ_GROUPS: FaqGroupData[] = [
           <p>
             Son nuestras opciones favoritas para días soleados y verano por{" "}
             <strong>5 horas de alquiler</strong> con personal de supervisión.
-            Tanto el <strong>Aquaroller (Pelota Acuática)</strong> como la{" "}
-            <strong>Piscina con Botes Flotantes</strong> incluyen una piscina
-            inflable de <strong>7m × 6m</strong> (el suministro de agua para el
-            llenado corre por cuenta del cliente). El{" "}
-            <strong>Super Cañón de Espuma</strong> incluye insumos de espuma,
-            música, luces y operador durante el evento.
+            El <strong>Aquaroller</strong> (disponible en Lima y Arequipa por{" "}
+            <strong>S/ 700</strong>) incluye una piscina inflable de{" "}
+            <strong>6m × 6m</strong>, 2 rodillos gigantes y staff permanente. La{" "}
+            <strong>Piscina con Dos Botes</strong> (disponible en Lima y Arequipa
+            por <strong>S/ 600</strong>) incluye piscina inflable con 1 bote para
+            adultos y 1 bote para niños. En Lima también contamos con el{" "}
+            <strong>Super Cañón de Espuma (S/ 960)</strong> con operador y espuma
+            100% segura para niños.
           </p>
         ),
       },
       {
         id: "exp-2",
         question:
-          "¿Qué incluyen la Plataforma 360°, el Domo Overhead 360 y la Estación de Fotos?",
+          "¿Qué incluyen la Cámara 360°, el Domo Overhead 360 y la Estación de Fotos?",
         answer: (
           <p>
-            Nuestras estaciones fotográficas y de video 360° incluyen{" "}
+            Disponibles exclusivamente en nuestra sede de{" "}
+            <strong>Arequipa</strong>, nuestras estaciones fotográficas y de
+            video 360° incluyen{" "}
             <strong>
-              operador en sitio, iluminación LED y accesorios divertidos
+              operadores especializados, iluminación LED, alfombrado y accesorios
+              divertidos
             </strong>{" "}
-            (pistolas de burbujas, billetes falsos, pelucas, lentes y cotillón).
-            Los videos y fotografías se entregan al instante en el celular de
-            cada invitado mediante <strong>código QR o AirDrop</strong> listos
-            para compartir en redes sociales. La Plataforma 360° está disponible
-            en paquetes de 2 o 3 horas, y el Domo Overhead y la Estación de Fotos
-            por 5 horas.
+            (pistola lanza billetes, pistola de burbujas, lentes y cotillón), con
+            envío instantáneo al celular de cada invitado. Contamos con{" "}
+            <strong>Cámara 360° Convencional (S/ 500 por 3 horas)</strong>,{" "}
+            <strong>Cámara 360° Infinita LED (S/ 600 por 3 horas)</strong>,{" "}
+            <strong>Estación de Fotos Impresas (S/ 600 por 3 horas)</strong> y{" "}
+            <strong>Domo Overhead 360 (S/ 1,000 por 5 horas)</strong>.
           </p>
         ),
       },
@@ -151,14 +163,16 @@ const FAQ_GROUPS: FaqGroupData[] = [
           "¿Tienen juegos para bebés pequeños y también para jóvenes o adultos?",
         answer: (
           <p>
-            ¡Sí! Para bebés y niños pequeños de <strong>0 a 5 años</strong>{" "}
-            tenemos el circuito <strong>Soft Play</strong> y la{" "}
+            ¡Sí! Para bebés y niños pequeños tenemos modelos como las{" "}
+            <strong>Camas Saltarinas</strong> y, en Arequipa, el circuito{" "}
+            <strong>Soft Play</strong> y la{" "}
             <strong>Piscina Inflable de Pelotas</strong>. Para niños contamos con
-            más de 16 modelos de castillos y toboganes. Y para niños grandes,
-            jóvenes y adultos ofrecemos juegos de competencia y adrenalina como
-            la <strong>Gran Carrera de Obstáculos (15m × 3m)</strong>, el{" "}
-            <strong>Reloj Demoledor</strong>, las <strong>Bumper Balls</strong>,
-            el <strong>Futbolín Humano</strong> y la <strong>Bubble House</strong>.
+            amplios castillos, toboganes y circuitos en Lima y Arequipa. Y para
+            jóvenes y adultos ofrecemos atracciones como las{" "}
+            <strong>Bumper Balls</strong>, la <strong>Bubble House</strong>, el{" "}
+            <strong>Aquaroller</strong> y, en Arequipa, la{" "}
+            <strong>Gran Carrera de Obstáculos (15m)</strong>, el{" "}
+            <strong>Mega Slide</strong> y el <strong>Reloj Demoledor</strong>.
           </p>
         ),
       },
@@ -169,10 +183,13 @@ const FAQ_GROUPS: FaqGroupData[] = [
         answer: (
           <p>
             Sí, en nuestra categoría de <strong>Complementos y Extras</strong>{" "}
-            disponemos de <strong>Sillas Metálicas Tapizadas</strong> a{" "}
-            <strong>S/ 45 por docena</strong> para todo el evento, además de{" "}
-            <strong>Generadores Eléctricos</strong> en caso tu locación no cuente
-            con punto de corriente cercano.
+            contamos con el <strong>Generador Eléctrico de 8500W</strong> con
+            gasolina por 5 horas en ambas ciudades (
+            <strong>S/ 300 en Lima</strong> y <strong>S/ 250 en Arequipa</strong>
+            ). Además, en nuestra sede de <strong>Arequipa</strong> disponemos de{" "}
+            <strong>Sillas Metálicas Tapizadas</strong> a{" "}
+            <strong>S/ 3.50 por unidad (c/u)</strong> y el{" "}
+            <strong>Generador Eléctrico de 3600W (S/ 180)</strong>.
           </p>
         ),
       },
@@ -222,12 +239,31 @@ const FAQ_GROUPS: FaqGroupData[] = [
           "¿El traslado tiene costo adicional y con cuánta anticipación llegan a instalar?",
         answer: (
           <p>
-            Todos nuestros paquetes incluyen el montaje y desmontaje del equipo.
-            La movilidad tiene un costo referencial de <strong>S/ 30</strong>{" "}
-            (sujeto a la ubicación exacta del evento). Nuestro personal llega con
-            anticipación antes de la hora de inicio pactada para instalar y
-            desinfectar todo, de modo que disfrutes tus{" "}
-            <strong>5 horas completas</strong> de juego.
+            Todos nuestros servicios incluyen el montaje y desmontaje del equipo.
+            La movilidad referencial es de <strong>S/ 50.00 en Lima</strong> y{" "}
+            <strong>S/ 30.00 en Arequipa</strong> (sujeta a la zona exacta del
+            evento). Nuestro personal llega con anticipación antes de la hora de
+            inicio pactada para instalar y desinfectar todo, de modo que
+            disfrutes tus <strong>5 horas completas</strong> de juego.
+          </p>
+        ),
+      },
+      {
+        id: "ord-5",
+        question:
+          "¿Cuentan con promociones por paquetes y cómo varían las tarifas según el aforo en Lima?",
+        answer: (
+          <p>
+            En nuestro catálogo de <strong>Lima</strong>, al combinar cualquier
+            inflable con otro producto recibes{" "}
+            <strong>10% de descuento en el producto de menor precio</strong> (por
+            ejemplo, el <em>Paquete Mega Circuito Encanto + Tobogán de Ensueño</em>{" "}
+            a <strong>S/ 1,380</strong> en lugar de S/ 1,450). Asimismo, para
+            eventos privados y corporativos en Lima rigen las siguientes tarifas
+            según cantidad de asistentes:{" "}
+            <strong>hasta 299 asistentes: Precio de Catálogo</strong> ·{" "}
+            <strong>de 300 a 599 asistentes: +30%</strong> ·{" "}
+            <strong>a partir de 600 asistentes: +40%</strong>.
           </p>
         ),
       },
@@ -262,8 +298,13 @@ const FAQ_GROUPS: FaqGroupData[] = [
             la zona de instalación. El alquiler del inflable no incluye
             generador eléctrico; sin embargo, si tu evento es en un parque o
             jardín sin acceso a corriente, puedes agregar nuestro{" "}
-            <strong>Generador Eléctrico por S/ 200</strong>, que incluye la
-            gasolina para las 5 horas, puesta en marcha y recojo.
+            <strong>
+              Generador Eléctrico con gasolina incluida por 5 horas
+            </strong>{" "}
+            (<strong>8500W a S/ 300 en Lima</strong>;{" "}
+            <strong>3600W a S/ 180</strong> y{" "}
+            <strong>8500W a S/ 250 en Arequipa</strong>), con puesta en marcha y
+            recojo a cargo de nuestro equipo.
           </p>
         ),
       },
@@ -273,9 +314,10 @@ const FAQ_GROUPS: FaqGroupData[] = [
           "¿Cómo sé qué espacio libre necesito para el inflable que quiero alquilar?",
         answer: (
           <p>
-            En la tarjeta y ficha de cada uno de nuestros{" "}
-            <strong>31 productos</strong> encontrarás sus medidas exactas de{" "}
-            <strong>largo, ancho y alto</strong> (o diámetro). Recomendamos
+            En la ficha individual de cada uno de nuestros{" "}
+            <strong>productos del catálogo</strong> encontrarás sus medidas
+            exactas de <strong>largo, ancho y alto</strong> (o diámetro).
+            Recomendamos
             contar con al menos 60 cm adicionales libres alrededor y 1 metro en
             la parte posterior para ubicar la turbina de aire con total
             comodidad, así como verificar la altura del techo si se instalará en

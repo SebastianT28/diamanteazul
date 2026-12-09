@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
-  PACKAGES_DATA,
   PRODUCT_CATEGORIES,
   buildWhatsAppUrl,
 } from "@/data/packages"
@@ -37,6 +36,9 @@ export function SiteHeader() {
     district: cityConfig.whatsappCityLabel,
   })
   const catalogAnchorHref = `${cityConfig.homePath}#hbr-home-range`
+  const visibleCategories = PRODUCT_CATEGORIES.filter((cat) =>
+    catalogProducts.some((p) => p.category === cat.slug)
+  )
 
   const handleCategorySelect = (catSlug: string) => {
     setMegaOpen(false)
@@ -302,8 +304,15 @@ export function SiteHeader() {
                           <span aria-hidden="true">→</span>
                         </Link>
                       </div>
-                      <div className="hbr-mega__groups hbr-mega__groups--five">
-                        {PRODUCT_CATEGORIES.map((cat) => {
+                      <div
+                        className="hbr-mega__groups hbr-mega__groups--five"
+                        style={
+                          {
+                            "--mega-cols": Math.max(visibleCategories.length, 1),
+                          } as React.CSSProperties
+                        }
+                      >
+                        {visibleCategories.map((cat) => {
                           const catProducts = catalogProducts.filter(
                             (p) => p.category === cat.slug
                           )
@@ -631,7 +640,7 @@ export function SiteHeader() {
               Explora nuestras categorías
             </h3>
             <div className="hbr-mnav__models">
-              {PRODUCT_CATEGORIES.map((cat) => {
+              {visibleCategories.map((cat) => {
                 const firstProd = catalogProducts.find(
                   (p) => p.category === cat.slug
                 )

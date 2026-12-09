@@ -12,7 +12,9 @@ import {
   PACKAGES_DATA,
   PRODUCT_CATEGORIES,
   getPackageBySlug,
+  type CatalogCitySlug,
   type InflatablePackage,
+  type PackageCityOverride,
   type ProductCategorySlug,
 } from "@/data/packages"
 
@@ -51,6 +53,9 @@ export interface AdminProductFormInput {
   category: ProductCategorySlug
   collectionName: string
   price: string
+  priceLima?: string
+  priceArequipa?: string
+  availableCities?: CatalogCitySlug[]
   dimensions: string
   cardDimensionTag?: string
   rentalDurationTag: string // e.g. "5 hrs", "3 hrs", "Por evento"
@@ -821,7 +826,27 @@ export function buildCompleteProductPackage(
     PRODUCT_CATEGORIES[0]
   const fallbackTemplate = existing ?? PACKAGES_DATA[0]
 
-  const cleanPrice = formatPriceString(input.price)
+  const availableCities: CatalogCitySlug[] =
+    input.availableCities && input.availableCities.length > 0
+      ? input.availableCities
+      : existing?.availableCities && existing.availableCities.length > 0
+        ? existing.availableCities
+        : ["lima", "arequipa"]
+
+  const cleanPriceLima = formatPriceString(
+    input.priceLima?.trim() ||
+      existing?.cityOverrides?.lima?.price ||
+      input.price
+  )
+  const cleanPriceArequipa = formatPriceString(
+    input.priceArequipa?.trim() ||
+      existing?.cityOverrides?.arequipa?.price ||
+      input.price
+  )
+  const cleanPrice = availableCities.includes("lima")
+    ? cleanPriceLima
+    : cleanPriceArequipa
+
   const cleanDims = input.dimensions.trim() || "4m × 4m × 3m"
   const shortDim =
     input.cardDimensionTag?.trim() ||
@@ -872,29 +897,93 @@ export function buildCompleteProductPackage(
 
   const extraHourVal = input.extraHour?.trim() || ""
 
-  const tableSpecs = [
-    { label: "Categoría", value: catInfo.label },
-    { label: "Línea / Colección", value: input.collectionName.trim() || catInfo.label },
-    { label: "Medidas / Formato", value: cleanDims },
-    { label: "Tiempo de alquiler", value: durationFull },
-    { label: "Edad / Público", value: input.ages.trim() || "Todas las edades" },
-    { label: "Movilidad referencial", value: "S/ 30 (sujeto a ubicación)" },
-    ...(extraHourVal ? [{ label: "Hora adicional", value: formatPriceString(extraHourVal) }] : []),
-  ]
+  const makeSpecsForCity = (city: CatalogCitySlug): { label: string; value: string }[] => {
+    const defaultMob = city === "lima" ? "S/ 50.00" : "S/ 30.00"
+    const defaultExtra =
+      extraHourVal
+        ? formatPriceString(extraHourVal)
+        : city === "lima"
+          ? "S/ 80.00"
+          : "S/ 50.00"
+    return [
+      {
+        label: "Sede / Catálogo",
+        value:
+          city === "lima"
+            ? "Lima (Lima Moderna y distritos cercanos)"
+            : "Arequipa Metropolitana",
+      },
+      { label: "Categoría", value: catInfo.label },
+      { label: "Línea / Colección", value: input.collectionName.trim() || catInfo.label },
+      { label: "Medidas / Formato", value: cleanDims },
+      { label: "Tiempo de alquiler", value: durationFull },
+      { label: "Edad / Público", value: input.ages.trim() || "Todas las edades" },
+      { label: "Movilidad referencial", value: defaultMob },
+      ...(input.category !== "complementos-extras" || extraHourVal
+        ? [{ label: "Hora adicional", value: defaultExtra }]
+        : []),
+      ...(city === "lima" && input.category !== "complementos-extras"
+        ? [
+            {
+              label: "Tarifa según asistentes",
+              value: "Hasta 299: Precio catálogo · 300–599: +30% · 600+: +40%",
+            },
+          ]
+        : []),
+    ]
+  }
 
-  const sizeOptions =
-    existing && existing.sizeOptions.length > 1
-      ? existing.sizeOptions.map((opt, idx) =>
-          idx === 0 ? { ...opt, label: shortDim, price: cleanPrice } : opt
-        )
-      : [
-          {
-            id: `${slug}-std`,
-            label: shortDim,
-            price: cleanPrice,
-            isDefault: true,
-          },
-        ]
+  const makeSizeOptionsForCity = (city: CatalogCitySlug, cityPrice: string) => {
+    const existingCitySizes =
+      existing?.cityOverrides?.[city]?.sizeOptions ?? existing?.sizeOptions
+    if (existingCitySizes && existingCitySizes.length > 1) {
+      return existingCitySizes.map((opt, idx) =>
+        idx === 0 ? { ...opt, price: cityPrice } : opt
+      )
+    }
+    return [
+      {
+        id: `${slug}-${city}-std`,
+        label: shortDim,
+        price: cityPrice,
+        isDefault: true,
+      },
+    ]
+  }
+
+  const primaryCity: CatalogCitySlug = availableCities.includes("lima")
+    ? "lima"
+    : "arequipa"
+
+  const cityOverrides: Partial<Record<CatalogCitySlug, PackageCityOverride>> = {}
+  for (const city of availableCities) {
+    const cityPrice = city === "lima" ? cleanPriceLima : cleanPriceArequipa
+    const prevCityOverride = existing?.cityOverrides?.[city]
+    cityOverrides[city] = {
+      ...(prevCityOverride ?? {}),
+      price: cityPrice,
+      regularPrice: prevCityOverride?.regularPrice,
+      variantLabel: prevCityOverride?.variantLabel ?? existing?.variantLabel ?? "Medida",
+      rentalDurationPill: durationPill,
+      sizeOptions: makeSizeOptionsForCity(city, cityPrice),
+      cardTags: [shortDim, durationTag],
+      subtitle: input.subtitle.trim() || input.description.trim().slice(0, 95),
+      shortDescription: input.description.trim() || input.subtitle.trim(),
+      fullDescription: input.description.trim() || input.subtitle.trim(),
+      detailsIntro: input.description.trim() || input.subtitle.trim(),
+      featureBullets,
+      tableSpecs: makeSpecsForCity(city),
+      accordions: prevCityOverride?.accordions ?? fallbackTemplate.accordions,
+      specs: {
+        minSpace: cleanDims,
+        heightClearance: cleanDims,
+        durationHours: durationFull,
+      },
+    }
+  }
+
+  const tableSpecs = makeSpecsForCity(primaryCity)
+  const sizeOptions = makeSizeOptionsForCity(primaryCity, cleanPrice)
 
   return {
     ...fallbackTemplate,
@@ -911,6 +1000,8 @@ export function buildCompleteProductPackage(
     image: imagePath,
     images: imagesList,
     isNew: Boolean(input.isNew),
+    availableCities,
+    cityOverrides,
     price: cleanPrice,
     variantLabel: existing?.variantLabel ?? "Medida",
     rentalDurationPill: durationPill,
@@ -1019,7 +1110,12 @@ export async function getEffectiveCatalogPackages(): Promise<{
     }
     if (ch?.action === "upsert" && ch.product) {
       modifiedSlugs.push(basePkg.slug)
-      result.push(applySlotImageOverrides(ch.product))
+      const mergedProduct: InflatablePackage = {
+        ...ch.product,
+        availableCities: ch.product.availableCities ?? basePkg.availableCities,
+        cityOverrides: ch.product.cityOverrides ?? basePkg.cityOverrides,
+      }
+      result.push(applySlotImageOverrides(mergedProduct))
     } else {
       result.push(applySlotImageOverrides(basePkg))
     }

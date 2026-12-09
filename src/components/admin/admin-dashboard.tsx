@@ -15,6 +15,8 @@ import {
 } from "@/data/site-images-catalog"
 import {
   PRODUCT_CATEGORIES,
+  isPackageAvailableInCity,
+  type CatalogCitySlug,
   type InflatablePackage,
   type ProductCategorySlug,
 } from "@/data/packages"
@@ -51,7 +53,10 @@ interface ProductFormState {
   title: string
   category: ProductCategorySlug
   collectionName: string
+  citiesScope: "both" | "lima" | "arequipa"
   price: string
+  priceLima: string
+  priceArequipa: string
   dimensions: string
   cardDimensionTag: string
   rentalDurationTag: string
@@ -80,7 +85,10 @@ const EMPTY_PRODUCT_FORM: ProductFormState = {
   title: "",
   category: "castillos-toboganes",
   collectionName: "Línea Dreamy Pastel",
+  citiesScope: "both",
   price: "S/ 450",
+  priceLima: "S/ 480",
+  priceArequipa: "S/ 450",
   dimensions: "4m × 4m × 3m",
   cardDimensionTag: "4m × 4m",
   rentalDurationTag: "5 hrs",
@@ -187,6 +195,9 @@ export function AdminDashboard() {
   const [loadingProducts, setLoadingProducts] = useState(false)
   const [activeProdCategory, setActiveProdCategory] = useState<
     ProductCategorySlug | "all"
+  >("all")
+  const [activeProdCityFilter, setActiveProdCityFilter] = useState<
+    "all" | CatalogCitySlug
   >("all")
   const [prodSearchQuery, setProdSearchQuery] = useState("")
   const [busyProductSlug, setBusyProductSlug] = useState<string | null>(null)
@@ -509,13 +520,23 @@ export function AdminDashboard() {
     const extraHourSpec = pkg.tableSpecs.find(
       (r) => r.label.toLowerCase() === "hora adicional"
     )?.value
+    const hasLima = isPackageAvailableInCity(pkg, "lima")
+    const hasAqp = isPackageAvailableInCity(pkg, "arequipa")
+    const citiesScope: "both" | "lima" | "arequipa" =
+      hasLima && hasAqp ? "both" : hasLima ? "lima" : "arequipa"
+    const limaPrice = pkg.cityOverrides?.lima?.price ?? pkg.price
+    const aqpPrice = pkg.cityOverrides?.arequipa?.price ?? pkg.price
+
     setProductForm({
       isEditing: true,
       slug: pkg.slug,
       title: pkg.title,
       category: pkg.category,
       collectionName: pkg.collectionName,
+      citiesScope,
       price: pkg.price,
+      priceLima: limaPrice,
+      priceArequipa: aqpPrice,
       dimensions: pkg.specs.minSpace || pkg.cardTags[0] || "4m × 4m × 3m",
       cardDimensionTag: pkg.cardTags[0] || pkg.specs.minSpace,
       rentalDurationTag: pkg.cardTags[1] || "5 hrs",
@@ -540,8 +561,20 @@ export function AdminDashboard() {
       setProductFormError("Ingresa el nombre del producto.")
       return
     }
-    if (!productForm.price.trim()) {
-      setProductFormError("Ingresa el precio de alquiler.")
+    if (
+      (productForm.citiesScope === "both" ||
+        productForm.citiesScope === "lima") &&
+      !productForm.priceLima.trim()
+    ) {
+      setProductFormError("Ingresa el precio de alquiler para Lima.")
+      return
+    }
+    if (
+      (productForm.citiesScope === "both" ||
+        productForm.citiesScope === "arequipa") &&
+      !productForm.priceArequipa.trim()
+    ) {
+      setProductFormError("Ingresa el precio de alquiler para Arequipa.")
       return
     }
     if (!productForm.dimensions.trim()) {
@@ -557,12 +590,20 @@ export function AdminDashboard() {
 
     setProductSaving(true)
     try {
+      const primaryPrice =
+        productForm.citiesScope === "arequipa"
+          ? productForm.priceArequipa.trim()
+          : productForm.priceLima.trim()
+
       const formData = new FormData()
       if (productForm.slug) formData.append("slug", productForm.slug)
       formData.append("title", productForm.title.trim())
       formData.append("category", productForm.category)
       formData.append("collectionName", productForm.collectionName.trim())
-      formData.append("price", productForm.price.trim())
+      formData.append("citiesScope", productForm.citiesScope)
+      formData.append("price", primaryPrice)
+      formData.append("priceLima", productForm.priceLima.trim())
+      formData.append("priceArequipa", productForm.priceArequipa.trim())
       formData.append("dimensions", productForm.dimensions.trim())
       formData.append("cardDimensionTag", productForm.cardDimensionTag.trim())
       formData.append("rentalDurationTag", productForm.rentalDurationTag.trim())
@@ -751,9 +792,16 @@ export function AdminDashboard() {
     })
   }, [slots, activeSection, searchQuery])
 
+  const cityFilteredProducts = useMemo(() => {
+    if (activeProdCityFilter === "all") return products
+    return products.filter((p) =>
+      isPackageAvailableInCity(p, activeProdCityFilter)
+    )
+  }, [products, activeProdCityFilter])
+
   const filteredProducts = useMemo(() => {
     const q = prodSearchQuery.trim().toLowerCase()
-    return products.filter((p) => {
+    return cityFilteredProducts.filter((p) => {
       if (activeProdCategory !== "all" && p.category !== activeProdCategory)
         return false
       if (!q) return true
@@ -764,7 +812,7 @@ export function AdminDashboard() {
         p.price.toLowerCase().includes(q)
       )
     })
-  }, [products, activeProdCategory, prodSearchQuery])
+  }, [cityFilteredProducts, activeProdCategory, prodSearchQuery])
 
   const overriddenCount = useMemo(
     () => slots.filter((s) => s.isOverridden).length,
@@ -1297,7 +1345,75 @@ export function AdminDashboard() {
       {activeModule === "products" && (
         <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-7">
           {/* Products Filter & Search Bar */}
-          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E2ECF2] shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E2ECF2] shadow-sm space-y-3.5">
+            {/* City Catalog Filter Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EFF4F8]">
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="group"
+                aria-label="Filtrar productos por sede"
+              >
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#6C7686] mr-1">
+                  Sede:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveProdCityFilter("all")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    activeProdCityFilter === "all"
+                      ? "bg-[#2B8EAD] text-white shadow-xs"
+                      : "bg-[#F2F7FA] text-[#5A6577] hover:bg-[#E5F0F6]"
+                  }`}
+                >
+                  Todas ({products.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveProdCityFilter("lima")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    activeProdCityFilter === "lima"
+                      ? "bg-[#2B8EAD] text-white shadow-xs"
+                      : "bg-[#F2F7FA] text-[#5A6577] hover:bg-[#E5F0F6]"
+                  }`}
+                >
+                  📍 Lima (
+                  {
+                    products.filter((p) => isPackageAvailableInCity(p, "lima"))
+                      .length
+                  }
+                  )
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveProdCityFilter("arequipa")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    activeProdCityFilter === "arequipa"
+                      ? "bg-[#2B8EAD] text-white shadow-xs"
+                      : "bg-[#F2F7FA] text-[#5A6577] hover:bg-[#E5F0F6]"
+                  }`}
+                >
+                  📍 Arequipa (
+                  {
+                    products.filter((p) =>
+                      isPackageAvailableInCity(p, "arequipa")
+                    ).length
+                  }
+                  )
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <input
+                  type="search"
+                  value={prodSearchQuery}
+                  onChange={(e) => setProdSearchQuery(e.target.value)}
+                  placeholder="Buscar producto por nombre..."
+                  aria-label="Buscar producto"
+                  className="w-full sm:w-64 h-10 pl-4 pr-4 rounded-full border border-[#D7E3EC] bg-[#F9FBFD] text-sm text-[#2D3440] focus:outline-none focus:border-[#5CC2DE] focus:bg-white"
+                />
+              </div>
+            </div>
+
             <div
               className="flex flex-wrap gap-2"
               role="tablist"
@@ -1312,11 +1428,11 @@ export function AdminDashboard() {
                     : "bg-[#F2F7FA] text-[#5A6577] hover:bg-[#E5F0F6]"
                 }`}
               >
-                Todos ({products.length})
+                Todos ({cityFilteredProducts.length})
               </button>
               {PRODUCT_CATEGORIES.map((cat) => {
                 const isActive = activeProdCategory === cat.slug
-                const count = products.filter(
+                const count = cityFilteredProducts.filter(
                   (p) => p.category === cat.slug
                 ).length
                 return (
@@ -1334,17 +1450,6 @@ export function AdminDashboard() {
                   </button>
                 )
               })}
-            </div>
-
-            <div className="flex items-center gap-3 w-full lg:w-auto">
-              <input
-                type="search"
-                value={prodSearchQuery}
-                onChange={(e) => setProdSearchQuery(e.target.value)}
-                placeholder="Buscar producto por nombre..."
-                aria-label="Buscar producto"
-                className="w-full lg:w-64 h-10 pl-4 pr-4 rounded-full border border-[#D7E3EC] bg-[#F9FBFD] text-sm text-[#2D3440] focus:outline-none focus:border-[#5CC2DE] focus:bg-white"
-              />
             </div>
           </div>
 
@@ -1407,13 +1512,26 @@ export function AdminDashboard() {
                           <h2 className="text-base font-semibold text-[#2D3440] leading-snug">
                             {pkg.title}
                           </h2>
-                          <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-[#F2F7FA] text-[#2D3440] text-xs font-bold">
-                            {pkg.price}
-                          </span>
                         </div>
                         <p className="text-xs text-[#6C7686] mt-1 line-clamp-2">
                           {pkg.subtitle}
                         </p>
+
+                        {/* Per-City Availability & Prices */}
+                        <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
+                          {isPackageAvailableInCity(pkg, "lima") && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#EAF5FB] text-[#1D6B87] font-bold">
+                              📍 Lima:{" "}
+                              {pkg.cityOverrides?.lima?.price ?? pkg.price}
+                            </span>
+                          )}
+                          {isPackageAvailableInCity(pkg, "arequipa") && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#FDF0F3] text-[#9F3A56] font-bold">
+                              📍 AQP:{" "}
+                              {pkg.cityOverrides?.arequipa?.price ?? pkg.price}
+                            </span>
+                          )}
+                        </div>
 
                         <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
                           <span className="px-2.5 py-1 rounded-lg bg-[#EBF5FA] text-[#2B8EAD] font-semibold">
@@ -2076,27 +2194,80 @@ export function AdminDashboard() {
                 </div>
               </div>
 
-              {/* 3. Precio, Medidas y Tiempo de Alquiler */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6577] mb-1">
-                    Precio *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={productForm.price}
-                    onChange={(e) =>
-                      setProductForm((prev) => ({
-                        ...prev,
-                        price: e.target.value,
-                      }))
-                    }
-                    placeholder="Ej: S/ 450"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#D7E3EC] bg-[#F9FBFD] text-sm text-[#2D3440]"
-                  />
-                </div>
+              {/* 3. Ciudades disponibles y Precios por Sede */}
+              <div className="rounded-2xl bg-[#F7FAFC] border border-[#DCE7F0] p-4 space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6577] mb-1">
+                      Ciudades disponibles *
+                    </label>
+                    <select
+                      value={productForm.citiesScope}
+                      onChange={(e) =>
+                        setProductForm((prev) => ({
+                          ...prev,
+                          citiesScope: e.target.value as
+                            | "both"
+                            | "lima"
+                            | "arequipa",
+                        }))
+                      }
+                      className="w-full h-11 px-3.5 rounded-xl border border-[#D7E3EC] bg-white text-sm text-[#2D3440]"
+                    >
+                      <option value="both">Lima y Arequipa</option>
+                      <option value="lima">Solo Lima</option>
+                      <option value="arequipa">Solo Arequipa</option>
+                    </select>
+                  </div>
 
+                  {(productForm.citiesScope === "both" ||
+                    productForm.citiesScope === "lima") && (
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#1D6B87] mb-1">
+                        Precio en Lima *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={productForm.priceLima}
+                        onChange={(e) =>
+                          setProductForm((prev) => ({
+                            ...prev,
+                            priceLima: e.target.value,
+                          }))
+                        }
+                        placeholder="Ej: S/ 480"
+                        className="w-full h-11 px-3.5 rounded-xl border border-[#D7E3EC] bg-white text-sm text-[#2D3440]"
+                      />
+                    </div>
+                  )}
+
+                  {(productForm.citiesScope === "both" ||
+                    productForm.citiesScope === "arequipa") && (
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#9F3A56] mb-1">
+                        Precio en Arequipa *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={productForm.priceArequipa}
+                        onChange={(e) =>
+                          setProductForm((prev) => ({
+                            ...prev,
+                            priceArequipa: e.target.value,
+                          }))
+                        }
+                        placeholder="Ej: S/ 400"
+                        className="w-full h-11 px-3.5 rounded-xl border border-[#D7E3EC] bg-white text-sm text-[#2D3440]"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 4. Medidas y Tiempo de Alquiler */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#5A6577] mb-1">
                     Medidas completas *

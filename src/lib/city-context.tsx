@@ -10,7 +10,11 @@ import React, {
   useState,
 } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { PACKAGES_DATA, type InflatablePackage } from "@/data/packages"
+import {
+  PACKAGES_DATA,
+  getPackagesForCity,
+  type InflatablePackage,
+} from "@/data/packages"
 
 export type CitySlug = "lima" | "arequipa"
 
@@ -54,7 +58,7 @@ export const CITY_CONFIG: Record<CitySlug, CitySeoConfig> = {
     heroSubtitle:
       "Juegos inflables hermosos y seguros para cumpleaños y eventos inolvidables en Lima.",
     catalogSubtitle:
-      "Explora nuestros 31 productos organizados por categoría para tu celebración en Lima Moderna (San Isidro, Miraflores, Surco, San Borja, Magdalena, Surquillo, San Luis y zonas cercanas).",
+      "Explora nuestro catálogo oficial de Lima organizado por categoría para tu celebración en Lima Moderna (San Isidro, Miraflores, Surco, San Borja, Magdalena, Surquillo, San Luis y zonas cercanas).",
     whatsappCityLabel: "Lima",
   },
   arequipa: {
@@ -70,7 +74,7 @@ export const CITY_CONFIG: Record<CitySlug, CitySeoConfig> = {
     heroSubtitle:
       "Juegos inflables hermosos y seguros para cumpleaños y eventos inolvidables en Arequipa.",
     catalogSubtitle:
-      "Explora nuestros 31 productos organizados por categoría para tu celebración en la ciudad de Arequipa.",
+      "Explora nuestro catálogo oficial de Arequipa organizado por categoría para tu celebración en toda la ciudad de Arequipa.",
     whatsappCityLabel: "Arequipa",
   },
 }
@@ -84,13 +88,15 @@ interface CityContextValue {
   cityConfig: CitySeoConfig
   switchCity: (nextCity: CitySlug) => void
   catalogProducts: InflatablePackage[]
+  allCatalogProducts: InflatablePackage[]
 }
 
 const CityContext = createContext<CityContextValue>({
   city: "lima",
   cityConfig: CITY_CONFIG.lima,
   switchCity: () => {},
-  catalogProducts: PACKAGES_DATA,
+  catalogProducts: getPackagesForCity(PACKAGES_DATA, "lima"),
+  allCatalogProducts: PACKAGES_DATA,
 })
 
 function CityPathnameWatcher({
@@ -108,7 +114,7 @@ function CityPathnameWatcher({
 export function CityProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const [pathname, setPathname] = useState<string>("")
-  const [catalogProducts, setCatalogProducts] =
+  const [allCatalogProducts, setAllCatalogProducts] =
     useState<InflatablePackage[]>(PACKAGES_DATA)
 
   const [storedCity, setStoredCity] = useState<CitySlug>("lima")
@@ -209,6 +215,11 @@ export function CityProvider({ children }: { children: React.ReactNode }) {
     [pathname, router]
   )
 
+  const catalogProducts = useMemo(
+    () => getPackagesForCity(allCatalogProducts, activeCity),
+    [allCatalogProducts, activeCity]
+  )
+
   const value = useMemo<CityContextValue>(() => {
     const baseConfig = CITY_CONFIG[activeCity]
     const currentHomePath: "/" | "/arequipa" =
@@ -223,8 +234,9 @@ export function CityProvider({ children }: { children: React.ReactNode }) {
       },
       switchCity,
       catalogProducts,
+      allCatalogProducts,
     }
-  }, [activeCity, pathname, switchCity, catalogProducts])
+  }, [activeCity, pathname, switchCity, catalogProducts, allCatalogProducts])
 
   // Live Catalog Products Synchronizer (reflects additions, edits, and deletions made in /admin)
   useEffect(() => {
@@ -237,7 +249,7 @@ export function CityProvider({ children }: { children: React.ReactNode }) {
           products?: InflatablePackage[]
         }
         if (active && Array.isArray(data.products) && data.products.length > 0) {
-          setCatalogProducts(data.products)
+          setAllCatalogProducts(data.products)
         }
       } catch {
         // Ignore

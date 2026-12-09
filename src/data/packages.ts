@@ -23,7 +23,7 @@ export const PRODUCT_CATEGORIES: ProductCategoryInfo[] = [
     slug: "inflables-acuaticos",
     label: "Inflables Acuáticos",
     shortLabel: "Inflables Acuáticos",
-    note: "Aquaroller, Cañón de Espuma y Piscina con Botes",
+    note: "Aquaroller, Cañón de Espuma y Piscina con Dos Botes",
   },
   {
     slug: "juegos-entretenimiento",
@@ -35,7 +35,7 @@ export const PRODUCT_CATEGORIES: ProductCategoryInfo[] = [
     slug: "sesiones-fotos",
     label: "Sesiones de Fotos",
     shortLabel: "Sesiones de Fotos",
-    note: "Plataforma 360°, Domo Overhead 360 y Estación de Fotos",
+    note: "Cámara 360°, Domo Overhead 360 y Estación de Fotos",
   },
   {
     slug: "complementos-extras",
@@ -48,6 +48,7 @@ export const PRODUCT_CATEGORIES: ProductCategoryInfo[] = [
 export type PackageSlug = string
 export type ModelSlug = string
 export type PackageAccent = "blue" | "pink" | "lavender"
+export type CatalogCitySlug = "lima" | "arequipa"
 
 export interface PackageGalleryPlaceholder {
   id: string
@@ -105,6 +106,24 @@ export interface ModelSwitcherItem {
   image: string
 }
 
+export interface PackageCityOverride {
+  price: string
+  regularPrice?: string
+  variantLabel?: string
+  rentalDurationPill?: string
+  sizeOptions: PackageSizeOption[]
+  cardTags?: string[]
+  subtitle?: string
+  shortDescription?: string
+  fullDescription?: string
+  detailsIntro?: string
+  featureBullets?: PackageFeatureBullet[]
+  includedCards?: PackageIncludedCard[]
+  tableSpecs: PackageSpecRow[]
+  accordions: PackageAccordionItem[]
+  specs?: Partial<InflatablePackage["specs"]>
+}
+
 export interface InflatablePackage {
   slug: string
   modelKey: string
@@ -122,6 +141,8 @@ export interface InflatablePackage {
   isFeatured?: boolean
   featuredLabel?: string
   isNew?: boolean
+  availableCities?: CatalogCitySlug[]
+  cityOverrides?: Partial<Record<CatalogCitySlug, PackageCityOverride>>
   categories: ("casa" | "jardin")[]
   price: string
   regularPrice?: string
@@ -270,16 +291,35 @@ const DEFAULT_REVIEW_COLUMNS: PackageReviewItem[][] = [
   ],
 ]
 
+interface RawCityVariantSeed {
+  price?: string
+  regularPrice?: string
+  variantLabel?: string
+  sizeOptions?: PackageSizeOption[]
+  cardTags?: string[]
+  subtitle?: string
+  description?: string
+  dimensions?: string
+  duration?: string
+  mobility?: string
+  extraHour?: string
+  bullets?: PackageFeatureBullet[]
+  includedCards?: PackageIncludedCard[]
+  extraSpecs?: PackageSpecRow[]
+}
+
 interface RawProductSeed {
   slug: string
   title: string
   category: ProductCategorySlug
   collectionName: string
+  availableCities: CatalogCitySlug[]
   subtitle: string
   description: string
   image: string
   images?: string[]
   price: string
+  regularPrice?: string
   variantLabel?: string
   sizeOptions: PackageSizeOption[]
   cardTagsLabel: string
@@ -295,6 +335,7 @@ interface RawProductSeed {
   bullets: PackageFeatureBullet[]
   includedCards: PackageIncludedCard[]
   extraSpecs?: PackageSpecRow[]
+  cityVariants?: Partial<Record<CatalogCitySlug, RawCityVariantSeed>>
 }
 
 const RAW_PRODUCTS: RawProductSeed[] = [
@@ -306,6 +347,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Arcoíris Mágico",
     category: "castillos-toboganes",
     collectionName: "Dreamy Collection",
+    availableCities: ["arequipa"],
     subtitle: "Dreamy Collection · Con tobogán y piscina de pelotas",
     description:
       "Un inflable lleno de colores pastel que invita a los niños a saltar, deslizarse y divertirse sin parar. Cuenta con un arcoíris de entrada, una amplia zona de saltos, un tobogán integrado y una piscina de pelotas que hará cada momento inolvidable. ¡Perfecto para cumpleaños, fiestas y eventos especiales!",
@@ -360,24 +402,26 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Tobogán de Ensueño",
     category: "castillos-toboganes",
     collectionName: "Dreamy Collection",
+    availableCities: ["lima"],
     subtitle: "Dreamy Collection · Doble deslizador y piscina de pelotas",
     description:
       "Un tobogán gigante en tonos pastel que invita a los niños a saltar, deslizarse y jugar sin parar. Cuenta con dos amplios deslizadores y una piscina de pelotas que hace de cada bajada una aventura llena de risas y diversión. ¡Perfecto para fiestas, cumpleaños y eventos al aire libre!",
     image: "/images/catalogo/tobogan-de-ensueno.webp",
-    price: "S/ 600",
+    price: "S/ 700",
     variantLabel: "Medida",
     sizeOptions: [
-      { id: "7x6m-5h", label: "7m × 6m × 5m", price: "S/ 600", isDefault: true },
+      { id: "7x6m-5h", label: "7m × 6m × 5m", price: "S/ 700", isDefault: true },
     ],
     cardTagsLabel: "Medidas",
     cardTags: ["7×6×5m", "5 hrs"],
     dimensions: "7.00 m (largo) × 6.00 m (ancho) × 5.00 m (alto)",
     ages: "Niños e infantiles",
     duration: "5 horas",
-    mobility: "S/ 30.00",
-    extraHour: "S/ 70.00",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00",
     accent: "pink",
     isNew: true,
+    isFeatured: true,
     bullets: [
       { emoji: "🛝", text: "Dos amplios toboganes deslizadores en tonos pastel" },
       { emoji: "⚪", text: "Gran piscina de pelotas en la zona de caída" },
@@ -413,6 +457,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Castillo de Ensueño",
     category: "castillos-toboganes",
     collectionName: "Dreamy Collection",
+    availableCities: ["arequipa"],
     subtitle: "Dreamy Collection · Torres fortaleza y tobogán pastel",
     description:
       "Un divertido castillo inflable que invita a saltar, deslizarse y explorar sin parar. Con su tobogán integrado, arco de entrada y torres encantadoras en tonos pastel, se convierte en el escenario perfecto para vivir momentos llenos de alegría y risas.",
@@ -466,24 +511,26 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Mega Circuito Encanto",
     category: "castillos-toboganes",
     collectionName: "Dreamy Collection",
+    availableCities: ["lima"],
     subtitle: "Dreamy Collection · Circuito de obstáculos y tobogán en tonos pastel",
     description:
       "Un increíble circuito inflable que combina obstáculos, túneles, escalada y gran resbalón para una experiencia completa de diversión. Sus colores pastel y diseño de castillo lo hacen perfecto para transformar cualquier evento en una aventura mágica.",
     image: "/images/catalogo/mega-circuito-encanto.webp",
-    price: "S/ 650",
+    price: "S/ 750",
     variantLabel: "Medida",
     sizeOptions: [
-      { id: "10x3m-5h", label: "10m × 3m × 3.3m", price: "S/ 650", isDefault: true },
+      { id: "10x3m-5h", label: "10m × 3m × 3.3m", price: "S/ 750", isDefault: true },
     ],
     cardTagsLabel: "Medidas",
     cardTags: ["10×3×3.3m", "5 hrs"],
     dimensions: "10.00 m (largo) × 3.00 m (ancho) × 3.30 m (alto)",
     ages: "Niños y cumpleaños infantiles",
     duration: "5 horas",
-    mobility: "S/ 30.00",
-    extraHour: "S/ 70.00",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00",
     accent: "lavender",
     isNew: true,
+    isFeatured: true,
     bullets: [
       { emoji: "🏃", text: "10 metros de recorrido con área de obstáculos pastel" },
       { emoji: "⭕", text: "Túneles de ingreso y diversión interactiva" },
@@ -515,10 +562,84 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ],
   },
   {
+    slug: "paquete-mega-circuito-tobogan-ensueno",
+    title: "Paquete Mega Circuito + Tobogán de Ensueño",
+    category: "castillos-toboganes",
+    collectionName: "Dreamy Collection",
+    availableCities: ["lima"],
+    subtitle: "Dreamy Collection · Combo promocional de 2 inflables pastel (-10% en el 2.°)",
+    description:
+      "¡Combina los dos inflables insignia de la línea Dreamy en Lima y ahorra! Incluye el Mega Circuito Encanto (10m × 3m × 3.3m) + el Tobogán de Ensueño con doble deslizador y piscina de pelotas (7m × 6m × 5m) con 10% de descuento aplicado sobre el segundo inflable (Precio regular S/ 1,450 · Precio promoción S/ 1,380).",
+    image: "/images/catalogo/paquete-dreamy-combo.webp",
+    images: [
+      "/images/catalogo/paquete-dreamy-combo.webp",
+      "/images/catalogo/mega-circuito-encanto.webp",
+      "/images/catalogo/tobogan-de-ensueno.webp",
+    ],
+    price: "S/ 1,380",
+    regularPrice: "S/ 1,450",
+    variantLabel: "Paquete",
+    sizeOptions: [
+      {
+        id: "combo-dreamy-5h",
+        label: "Mega Circuito + Tobogán",
+        price: "S/ 1,380",
+        regularPrice: "S/ 1,450",
+        isDefault: true,
+      },
+    ],
+    cardTagsLabel: "Incluye",
+    cardTags: ["2 Inflables Dreamy", "5 hrs"],
+    dimensions: "Mega Circuito (10×3×3.3m) + Tobogán de Ensueño (7×6×5m)",
+    ages: "Niños y grandes celebraciones infantiles",
+    duration: "5 horas",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00 (por inflable)",
+    accent: "pink",
+    isNew: true,
+    isFeatured: true,
+    extraSpecs: [
+      {
+        label: "Descuento promocional",
+        value: "Ahorras S/ 70.00 (-10% en el producto de menor precio)",
+      },
+    ],
+    bullets: [
+      { emoji: "🎀", text: "Incluye Mega Circuito Encanto (S/ 750) + Tobogán de Ensueño (S/ 700)" },
+      { emoji: "🏷️", text: "10% de descuento aplicado en el 2.° producto (ahorro directo de S/ 70)" },
+      { emoji: "⚪", text: "Piscina de pelotas pastel, doble tobogán, túneles y circuito de 10m" },
+      { emoji: "🧑‍✈️", text: "Incluye personal de apoyo durante las 5 horas del evento" },
+      { emoji: "✨", text: "También puedes armar tu propio paquete con 10% dcto. en cualquier 2.° producto" },
+    ],
+    includedCards: [
+      {
+        title: "Mega Circuito Encanto (10m)",
+        description: "Circuito pastel de 10m × 3m × 3.3m con túneles, obstáculos, escalada y resbalón.",
+        blobColor: "#EAECF7",
+      },
+      {
+        title: "Tobogán de Ensueño (7×6m)",
+        description: "Tobogán gigante doble en tonos pastel con gran piscina de pelotas integrada.",
+        blobColor: "#FCE9EE",
+      },
+      {
+        title: "Personal de Apoyo (5h)",
+        description: "Asistencia permanente durante las 5 horas para supervisar ambos juegos.",
+        blobColor: "#E3F3F9",
+      },
+      {
+        title: "Instalación y Desinfección",
+        description: "Montaje completo anticipado, turbinas eléctricas y sanitización garantizada.",
+        blobColor: "#E8F4FA",
+      },
+    ],
+  },
+  {
     slug: "castillo-con-piscina-de-pelotas",
     title: "Castillo Inflable con Piscina de Pelotas",
     category: "castillos-toboganes",
     collectionName: "White Trend",
+    availableCities: ["arequipa"],
     subtitle: "White Trend · Castillo blanco elegante con piscina de pelotas",
     description:
       "Nuestro Castillo Inflable blanco tiene múltiples usos. Se puede utilizar como área de juegos para niños, decoración de fiestas temáticas, sesión de fotos, revelación de género, bodas, fiestas y eventos corporativos para proporcionar diversión y emoción sin fin. Incluye pelotas de colores y una pequeña decoración con globos según la temática de la fiesta.",
@@ -571,6 +692,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Castillo Blanco con Tobogán",
     category: "castillos-toboganes",
     collectionName: "White Trend",
+    availableCities: ["arequipa"],
     subtitle: "White Trend · Castillo blanco elegante con tobogán integrado",
     description:
       "Nuestro divertido Castillo de rebote inflable blanco para niños brinda entretenimiento sin fin y fomenta el juego imaginativo activo para niños (edad sugerida: de 0 a 6 años). ¡El tobogán solo aumenta la diversión! Incluye una pequeña decoración con globos según la temática de la fiesta.",
@@ -619,62 +741,11 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ],
   },
   {
-    slug: "inflable-obstaculos",
-    title: "Inflable Obstáculos Blanco",
-    category: "castillos-toboganes",
-    collectionName: "White Trend",
-    subtitle: "White Trend · Circuito de obstáculos blanco con piscina de pelotas",
-    description:
-      "Diversión asegurada con este inflable gigante que combina escalada, recorrido de obstáculos y un súper resbalón que termina en piscina de pelotas. Ideal para niños con mucha energía, perfecto para cumpleaños, eventos y todo tipo de celebraciones.",
-    image: "/images/catalogo/inflable-obstaculos-blanco.webp",
-    price: "S/ 500",
-    variantLabel: "Medida",
-    sizeOptions: [
-      { id: "9x4m-5h", label: "9m × 4m", price: "S/ 500", isDefault: true },
-    ],
-    cardTagsLabel: "Medidas",
-    cardTags: ["9×4m", "5 hrs"],
-    dimensions: "9.00 m (largo) × 4.00 m (ancho)",
-    ages: "Niños e infantiles",
-    duration: "5 horas",
-    mobility: "S/ 50.00",
-    extraHour: "S/ 50.00",
-    accent: "blue",
-    bullets: [
-      { emoji: "🤍", text: "Circuito gigante blanco de 9m de largo × 4m de ancho" },
-      { emoji: "🧗", text: "Combina zona de escalada y recorrido de obstáculos" },
-      { emoji: "🛝", text: "Súper resbalón que termina en piscina de pelotas" },
-      { emoji: "🎉", text: "Ideal para cumpleaños y celebraciones al aire libre" },
-      { emoji: "⏱️", text: "Alquiler por 5 horas + 1 personal de apoyo" },
-    ],
-    includedCards: [
-      {
-        title: "Circuito Blanco 9×4m",
-        description: "Inflable gigante con túneles, obstáculos, zona de escalada y tobogán.",
-        blobColor: "#E3F3F9",
-      },
-      {
-        title: "Piscina de Pelotas Final",
-        description: "Zona de caída integrada con pelotas para un aterrizaje seguro y divertido.",
-        blobColor: "#FCE9EE",
-      },
-      {
-        title: "1 Personal de Apoyo",
-        description: "Operador presente durante las 5 horas del evento para asistir a los niños.",
-        blobColor: "#EAECF7",
-      },
-      {
-        title: "Montaje y Desmontaje",
-        description: "Instalación técnica completa, turbina eléctrica y limpieza en sitio.",
-        blobColor: "#E8F4FA",
-      },
-    ],
-  },
-  {
     slug: "castillo-3-en-1",
     title: "Castillo 3 en 1",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Saltarín, tobogán y piscina de pelotas",
     description:
       "Castillo con tobogán y piscina de pelotas en donde los pequeños se divertirán sin parar. Diseñado especialmente para niños de 0 a 5 años con dimensiones prácticas para casa o jardín.",
@@ -727,6 +798,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Bloques a tu Medida",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Tobogán y circuito de obstáculos tipo bloques",
     description:
       "Nuestro inflable de bloques es perfecto para adaptarse a espacios grandes y pequeños, tiene un divertido tobogán y zona de obstáculos que harán más divertido tu evento. Recomendado para niños de 0 a 7 años.",
@@ -779,22 +851,23 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Super Slide",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["lima"],
     subtitle: "Diversión a Color · Tobogán inflable clásico de gran deslizamiento",
     description:
       "Sus invitados experimentarán la emoción mientras se deslizan por 5 metros de diversión inflable. Este tobogán inflable clásico es ideal para niños de hasta 12 años. Cuenta con una escalera para subir a la cima y una cubierta de malla superior para mantener seguros a los invitados.",
     image: "/images/catalogo/super-slide.webp",
-    price: "S/ 350",
+    price: "S/ 420",
     variantLabel: "Medida",
     sizeOptions: [
-      { id: "7x4m-5h", label: "7m × 4m × 5m", price: "S/ 350", isDefault: true },
+      { id: "7x4m-5h", label: "7m × 4m × 5m", price: "S/ 420", isDefault: true },
     ],
     cardTagsLabel: "Medidas",
     cardTags: ["7×4×5m", "5 hrs"],
     dimensions: "7.00 m (largo) × 4.00 m (ancho) × 5.00 m (alto)",
     ages: "Hasta 12 años",
     duration: "5 horas",
-    mobility: "S/ 30.00",
-    extraHour: "S/ 50.00",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00",
     accent: "blue",
     bullets: [
       { emoji: "🛝", text: "Gran tobogán inflable de 7m de largo × 5m de alto" },
@@ -828,25 +901,26 @@ const RAW_PRODUCTS: RawProductSeed[] = [
   },
   {
     slug: "tobogan-inflable-con-obstaculos",
-    title: "Tobogán Inflable con Obstáculos Divertidos",
+    title: "Tobogán de Obstáculos Divertidos",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["lima"],
     subtitle: "Diversión a Color · Tobogán con circuito de túneles y obstáculos",
     description:
-      "Nuestro Tobogán Inflable es perfecto para tu fiesta ya que es versátil para cada edad hasta los 12 años; tiene un divertido tobogán que lleva a la zona de obstáculos y túneles en donde se divierten los más pequeños también.",
+      "Nuestro Tobogán de Obstáculos Divertidos es perfecto para tu fiesta ya que es versátil para cada edad hasta los 12 años; tiene un divertido tobogán que lleva a la zona de obstáculos y túneles en donde se divierten los más pequeños también.",
     image: "/images/catalogo/tobogan-inflable-con-obstaculos.webp",
-    price: "S/ 380",
+    price: "S/ 460",
     variantLabel: "Medida",
     sizeOptions: [
-      { id: "6x5.5m-5h", label: "6m × 5.5m × 4.5m", price: "S/ 380", isDefault: true },
+      { id: "6x5.5m-5h", label: "6m × 5.5m × 4.5m", price: "S/ 460", isDefault: true },
     ],
     cardTagsLabel: "Medidas",
     cardTags: ["6×5.5×4.5m", "5 hrs"],
     dimensions: "6.00 m (largo) × 5.50 m (ancho) × 4.50 m (alto)",
     ages: "Hasta 12 años",
     duration: "5 horas",
-    mobility: "S/ 30.00",
-    extraHour: "S/ 50.00",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00",
     accent: "lavender",
     bullets: [
       { emoji: "🛝", text: "Tobogán alto conectado a circuito de obstáculos" },
@@ -883,6 +957,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Tobogán Inflable de Bloques",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Doble carril, área de salto y diseño de bloques",
     description:
       "Nuestro Tobogán inflable de bloques cuenta con obstáculos divertidos, escalones, trampolín y colores brillantes. Definitivamente, un inflable novedoso que será la atracción principal de tu fiesta.",
@@ -935,22 +1010,23 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Lego en Acción",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["lima"],
     subtitle: "Diversión a Color · Circuito interactivo de obstáculos estilo bloques",
     description:
       "Nuestro inflable Lego en Acción es perfecto para niños de 0 a 13 años; tiene zona de obstáculos, túneles, toboganes y más en una estructura de 9 metros de largo. ¡Diversión asegurada!",
     image: "/images/catalogo/lego-en-accion.webp",
-    price: "S/ 480",
+    price: "S/ 550",
     variantLabel: "Medida",
     sizeOptions: [
-      { id: "9x4m-5h", label: "9m × 4m × 4.5m", price: "S/ 480", isDefault: true },
+      { id: "9x4m-5h", label: "9m × 4m × 4.5m", price: "S/ 550", isDefault: true },
     ],
     cardTagsLabel: "Medidas",
     cardTags: ["9×4×4.5m", "5 hrs"],
     dimensions: "9.00 m (largo) × 4.00 m (ancho) × 4.50 m (alto)",
     ages: "De 0 a 13 años",
     duration: "5 horas",
-    mobility: "S/ 30.00",
-    extraHour: "S/ 50.00",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00",
     accent: "blue",
     bullets: [
       { emoji: "🧱", text: "Gran circuito temático tipo Lego de 9m × 4m × 4.5m" },
@@ -987,6 +1063,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Carrera de Obstáculos",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Pista de obstáculos con escalada y tobogán",
     description:
       "Nuestro Inflable «Carrera de Obstáculos» es la atracción perfecta para que los niños disfruten al máximo. Con un diseño divertido y seguro de 9 metros de largo, es ideal para niños de 0 a 10 años y convierte cualquier evento en una experiencia inolvidable.",
@@ -1039,6 +1116,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Gran Carrera de Obstáculos",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Circuito extremo de competencia para niños y adultos",
     description:
       "¡El inflable perfecto para la competición y diversión en tus eventos! Con 15 metros de largo, cuenta con varios desafíos como zona de obstáculos, muro de escalada, túneles y tobogán. ¡Diversión garantizada para niños y adultos!",
@@ -1092,6 +1170,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Mega Slide",
     category: "castillos-toboganes",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Doble tobogán gigante de caída en tres tiempos",
     description:
       "Lindo inflable de colores de gran formato: tiene dos toboganes llenos de diversión con caída emocionante en tres tiempos. Diseñado con máxima resistencia tanto para niños como para adultos.",
@@ -1149,14 +1228,15 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Aquaroller",
     category: "inflables-acuaticos",
     collectionName: "Diversión Acuática",
+    availableCities: ["lima", "arequipa"],
     subtitle: "Diversión Acuática · Piscina inflable con rodillos acuáticos gigantes",
     description:
       "El Aquaroller es una divertida atracción inflable en donde niños o adultos giran dentro del rodillo transparente sobre nuestra piscina inflable de 6×6 metros. Sin duda una experiencia refrescante que no olvidarán.",
     image: "/images/catalogo/aquaroller.webp",
-    price: "S/ 800",
+    price: "S/ 700",
     variantLabel: "Medida",
     sizeOptions: [
-      { id: "6x6m-5h", label: "Piscina 6m × 6m", price: "S/ 800", isDefault: true },
+      { id: "6x6m-5h", label: "Piscina 6m × 6m", price: "S/ 700", isDefault: true },
     ],
     cardTagsLabel: "Medidas",
     cardTags: ["6×6m", "5 hrs"],
@@ -1167,6 +1247,24 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     extraHour: "S/ 50.00",
     accent: "blue",
     isFeatured: true,
+    cityVariants: {
+      lima: {
+        price: "S/ 700",
+        sizeOptions: [
+          { id: "6x6m-5h", label: "Piscina 6m × 6m", price: "S/ 700", isDefault: true },
+        ],
+        mobility: "S/ 50.00",
+        extraHour: "S/ 80.00",
+      },
+      arequipa: {
+        price: "S/ 700",
+        sizeOptions: [
+          { id: "6x6m-5h", label: "Piscina 6m × 6m", price: "S/ 700", isDefault: true },
+        ],
+        mobility: "S/ 30.00",
+        extraHour: "S/ 50.00",
+      },
+    },
     bullets: [
       { emoji: "🌊", text: "Piscina inflable perimetral de 6 × 6 metros" },
       { emoji: "🎡", text: "Incluye 2 rodillos inflables gigantes transparentes" },
@@ -1202,21 +1300,23 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Super Cañón de Espuma",
     category: "inflables-acuaticos",
     collectionName: "Diversión Acuática",
+    availableCities: ["lima"],
     subtitle: "Diversión Acuática · Fiesta de espuma refrescante y segura",
     description:
       "¡Nuestro cañón de espuma es la solución perfecta! Imagina un mar de espuma suave y esponjosa donde los niños puedan jugar, saltar y reír sin parar. La espuma que produce nuestra máquina es completamente segura para los niños. Ideal para cumpleaños, fiestas temáticas y eventos infantiles.",
     image: "/images/catalogo/canon-de-espuma.webp",
-    price: "S/ 800",
+    price: "S/ 960",
     variantLabel: "Incluye",
     sizeOptions: [
-      { id: "canon-5h", label: "Cañón + Operador", price: "S/ 800", isDefault: true },
+      { id: "canon-5h", label: "Cañón + Operador", price: "S/ 960", isDefault: true },
     ],
     cardTagsLabel: "Incluye",
     cardTags: ["Operador", "5 hrs"],
     dimensions: "Alcance de disparo amplio para jardín o patio",
     ages: "Todas las edades (100% segura para niños)",
     duration: "5 horas",
-    mobility: "S/ 30.00",
+    mobility: "S/ 50.00",
+    extraHour: "S/ 80.00",
     accent: "blue",
     bullets: [
       { emoji: "🫧", text: "Genera un mar de espuma suave, densa y esponjosa" },
@@ -1250,28 +1350,48 @@ const RAW_PRODUCTS: RawProductSeed[] = [
   },
   {
     slug: "piscina-con-botes-flotantes",
-    title: "Piscina con Botes Flotantes",
+    title: "Piscina con Dos Botes",
     category: "inflables-acuaticos",
     collectionName: "Diversión Acuática",
-    subtitle: "Diversión Acuática · Piscina inflable con botes a pedal para niños y adultos",
+    availableCities: ["lima", "arequipa"],
+    subtitle: "Diversión Acuática · Piscina inflable con 2 botes a pedal para niños y adultos",
     description:
-      "Diversión acuática para grandes y pequeños. Nuestra piscina inflable incluye 4 botes a pedal manual (2 botes para adultos y 2 botes para niños). Perfecta para cumpleaños, ferias, festivales y todo tipo de eventos donde quieras sorprender a tus invitados con una experiencia única y refrescante.",
+      "Diversión acuática para grandes y pequeños. Nuestra piscina inflable incluye 2 botes a pedal manual (1 bote para adultos y 1 bote para niños). Perfecta para cumpleaños, ferias, festivales y todo tipo de eventos donde quieras sorprender a tus invitados con una experiencia única y refrescante.",
     image: "/images/catalogo/piscina-con-botes.webp",
-    price: "S/ 800",
+    price: "S/ 600",
     variantLabel: "Incluye",
     sizeOptions: [
-      { id: "piscina-4-botes-5h", label: "Piscina + 4 Botes", price: "S/ 800", isDefault: true },
+      { id: "piscina-2-botes-5h", label: "Piscina + 2 Botes", price: "S/ 600", isDefault: true },
     ],
     cardTagsLabel: "Incluye",
-    cardTags: ["4 Botes", "5 hrs"],
-    dimensions: "Gran piscina inflable para 4 botes simultáneos",
+    cardTags: ["2 Botes", "5 hrs"],
+    dimensions: "Gran piscina inflable para 2 botes simultáneos",
     ages: "Niños y adultos",
     duration: "5 horas",
     mobility: "S/ 30.00",
+    extraHour: "S/ 50.00",
     accent: "blue",
+    cityVariants: {
+      lima: {
+        price: "S/ 600",
+        sizeOptions: [
+          { id: "piscina-2-botes-5h", label: "Piscina + 2 Botes", price: "S/ 600", isDefault: true },
+        ],
+        mobility: "S/ 50.00",
+        extraHour: "S/ 80.00",
+      },
+      arequipa: {
+        price: "S/ 600",
+        sizeOptions: [
+          { id: "piscina-2-botes-5h", label: "Piscina + 2 Botes", price: "S/ 600", isDefault: true },
+        ],
+        mobility: "S/ 30.00",
+        extraHour: "S/ 50.00",
+      },
+    },
     bullets: [
-      { emoji: "🚣", text: "Incluye 4 botes flotantes en total" },
-      { emoji: "👨‍👧", text: "2 botes para adultos + 2 botes para niños" },
+      { emoji: "🚣", text: "Incluye 2 botes flotantes a pedal manual" },
+      { emoji: "👨‍👧", text: "1 bote para adultos + 1 bote para niños" },
       { emoji: "🏊", text: "Gran piscina inflable de seguridad incluida" },
       { emoji: "🌞", text: "Perfecta para cumpleaños, ferias y festivales" },
       { emoji: "⏱️", text: "5 horas de alquiler + 1 personal de apoyo" },
@@ -1283,13 +1403,13 @@ const RAW_PRODUCTS: RawProductSeed[] = [
         blobColor: "#E3F3F9",
       },
       {
-        title: "2 Botes para Niños",
-        description: "Botes flotantes ergonómicos con ruedas de paletas laterales fáciles de impulsar.",
+        title: "1 Bote para Niños",
+        description: "Bote flotante ergonómico con ruedas de paletas laterales fáciles de impulsar.",
         blobColor: "#FCE9EE",
       },
       {
-        title: "2 Botes para Adultos",
-        description: "Botes de mayor capacidad para que los papás o jóvenes también participen.",
+        title: "1 Bote para Adultos",
+        description: "Bote de mayor capacidad para que los papás o jóvenes también participen.",
         blobColor: "#EAECF7",
       },
       {
@@ -1308,6 +1428,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Bubble House",
     category: "juegos-entretenimiento",
     collectionName: "Dreamy Collection",
+    availableCities: ["lima", "arequipa"],
     subtitle: "Dreamy / White Trend · Domo transparente con globos en movimiento",
     description:
       "Nuestra Bubble House es una burbuja inflable transparente en donde los invitados (niños y adultos) pueden jugar y divertirse con los globos que están en constante movimiento dentro de ella. ¡A los niños les encanta! Disponible en medidas de 3 metros y 4 metros.",
@@ -1324,8 +1445,69 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ages: "Niños y adultos",
     duration: "5 horas",
     mobility: "S/ 30.00",
+    extraHour: "S/ 50.00",
     accent: "pink",
     isFeatured: true,
+    cityVariants: {
+      lima: {
+        price: "S/ 480",
+        sizeOptions: [
+          { id: "3m-5h", label: "3 Metros", price: "S/ 480", isDefault: true },
+        ],
+        cardTags: ["3m", "5 hrs"],
+        description:
+          "Nuestra Bubble House es una burbuja inflable transparente de 3 metros en donde los invitados (niños y adultos) pueden jugar y divertirse con los globos que están en constante movimiento dentro de ella. ¡A los niños les encanta! Incluye globos internos renovados permanentemente y staff durante todo el evento (arco de globos externo disponible por S/ 80 adicionales).",
+        dimensions: "3.00 metros de diámetro",
+        mobility: "S/ 50.00",
+        extraHour: "S/ 80.00",
+        extraSpecs: [
+          { label: "Arco de globos externo", value: "S/ 80.00 adicional (opcional)" },
+        ],
+        bullets: [
+          { emoji: "🫧", text: "Burbuja transparente de 3 metros con globos en movimiento continuo" },
+          { emoji: "🎈", text: "Globos interiores renovados permanentemente incluidos" },
+          { emoji: "🧑‍✈️", text: "Incluye Staff permanente durante las 5 horas del evento" },
+          { emoji: "✨", text: "Arco de globos decorativo externo opcional (+S/ 80.00)" },
+          { emoji: "🔧", text: "Incluye montaje, desmontaje y desinfección completa" },
+        ],
+        includedCards: [
+          {
+            title: "Domo Bubble House (3m)",
+            description: "Burbuja transparente de 3 metros de diámetro con túnel de ingreso acolchado.",
+            blobColor: "#FCE9EE",
+          },
+          {
+            title: "Globos Internos Renovados",
+            description: "Globos interiores en movimiento constante renovados permanentemente (arco externo opcional +S/ 80).",
+            blobColor: "#E3F3F9",
+          },
+          {
+            title: "Staff Durante el Evento",
+            description: "Operador permanente durante las 5 horas para asistir el ingreso a la burbuja.",
+            blobColor: "#EAECF7",
+          },
+          {
+            title: "Montaje y Desmontaje",
+            description: "Instalación completa, inflado y retiro puntual al finalizar la fiesta.",
+            blobColor: "#E8F4FA",
+          },
+        ],
+      },
+      arequipa: {
+        price: "S/ 400",
+        sizeOptions: [
+          { id: "3m-5h", label: "3 Metros", price: "S/ 400", isDefault: true },
+          { id: "4m-5h", label: "4 Metros", price: "S/ 450" },
+        ],
+        cardTags: ["3m / 4m", "5 hrs"],
+        dimensions: "Disponible en 3 metros o 4 metros de diámetro",
+        mobility: "S/ 30.00",
+        extraHour: "S/ 50.00",
+        extraSpecs: [
+          { label: "Arco de globos externo", value: "Incluido en el precio" },
+        ],
+      },
+    },
     bullets: [
       { emoji: "🫧", text: "Burbuja transparente con globos en movimiento continuo" },
       { emoji: "🎈", text: "Globos interiores renovados permanentemente" },
@@ -1361,6 +1543,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Soft Play",
     category: "juegos-entretenimiento",
     collectionName: "Dreamy Collection",
+    availableCities: ["arequipa"],
     subtitle: "Dreamy / White Trend · Circuito acolchado de estimulación temprana",
     description:
       "Nuestro hermoso Soft Play está diseñado especialmente para los más pequeños, brindándoles un espacio seguro, colorido y lleno de diversión. Perfecto para estimular la imaginación y la motricidad mientras juegan en un circuito acolchado de 3m × 4m.",
@@ -1376,6 +1559,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ages: "Bebés y niños pequeños (Toddlers)",
     duration: "5 horas",
     mobility: "S/ 30.00",
+    extraHour: "S/ 50.00",
     accent: "lavender",
     bullets: [
       { emoji: "⚪", text: "Incluye Mini piscina de pelotas acolchada" },
@@ -1412,6 +1596,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Piscina Inflable de Pelotas",
     category: "juegos-entretenimiento",
     collectionName: "Dreamy Collection",
+    availableCities: ["arequipa"],
     subtitle: "Dreamy / White Trend · Piscina acolchada de pelotas en tonos suaves",
     description:
       "La opción perfecta para que los niños disfruten de la diversión en un espacio seguro y amplio. Con su tamaño ideal de 3 × 3 metros, es perfecta para cumpleaños, reuniones y todo tipo de eventos infantiles.",
@@ -1427,6 +1612,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ages: "Bebés y niños pequeños",
     duration: "5 horas",
     mobility: "S/ 30.00",
+    extraHour: "S/ 50.00",
     accent: "pink",
     bullets: [
       { emoji: "⚪", text: "Amplia piscina de pelotas de 3 × 3 metros" },
@@ -1463,6 +1649,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Bumper Balls",
     category: "juegos-entretenimiento",
     collectionName: "Diversión a Color",
+    availableCities: ["lima", "arequipa"],
     subtitle: "Diversión a Color · Esferas inflables gigantes para chocar y rodar",
     description:
       "¡Diversión, adrenalina y risas aseguradas! Con nuestras Bumper Balls los niños y adultos pueden correr, chocar y rodar de manera segura dentro de estas pelotas inflables gigantes. Ideales para juegos en grupo, competencias y dinámicas divertidas en cualquier evento.",
@@ -1478,7 +1665,26 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ages: "Niños, jóvenes y adultos",
     duration: "5 horas",
     mobility: "S/ 30.00",
+    extraHour: "S/ 50.00",
     accent: "blue",
+    cityVariants: {
+      lima: {
+        price: "S/ 360",
+        sizeOptions: [
+          { id: "2-pelotas-5h", label: "2 Pelotas Bumper Balls", price: "S/ 360", isDefault: true },
+        ],
+        mobility: "S/ 50.00",
+        extraHour: "S/ 80.00",
+      },
+      arequipa: {
+        price: "S/ 300",
+        sizeOptions: [
+          { id: "2-pelotas-5h", label: "2 Pelotas Bumper Balls", price: "S/ 300", isDefault: true },
+        ],
+        mobility: "S/ 30.00",
+        extraHour: "S/ 50.00",
+      },
+    },
     bullets: [
       { emoji: "⚽", text: "Incluye el alquiler de 2 pelotas Bumper Balls gigantes" },
       { emoji: "🛡️", text: "Arneses y agarraderas internas para chocar y rodar con seguridad" },
@@ -1514,6 +1720,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Reloj Demoledor",
     category: "juegos-entretenimiento",
     collectionName: "Diversión a Color",
+    availableCities: ["arequipa"],
     subtitle: "Diversión a Color · Juego mecánico giratorio de salto y equilibrio",
     description:
       "¡La competencia más divertida y llena de adrenalina! Este inflable de gran tamaño (5 metros de diámetro) pondrá a prueba la habilidad y agilidad de todos los participantes, que deberán esquivar y saltar para no ser derribados por el brazo giratorio. Ideal para fiestas, ferias y eventos.",
@@ -1533,6 +1740,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     ages: "Mayores de 4 años (niños, jóvenes y adultos)",
     duration: "5 horas",
     mobility: "S/ 30.00",
+    extraHour: "S/ 50.00",
     accent: "pink",
     isFeatured: true,
     bullets: [
@@ -1570,9 +1778,10 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Camas Saltarinas",
     category: "juegos-entretenimiento",
     collectionName: "Diversión Clásica",
+    availableCities: ["lima", "arequipa"],
     subtitle: "Trampolín circular con malla perimetral de seguridad",
     description:
-      "La atracción clásica que nunca puede faltar en una fiesta infantil. Nuestras camas saltarinas ofrecen horas de diversión, risas y movimiento en un espacio seguro y resistente con malla protectora perimetral. Disponibles en 3 tamaños para adaptarse a cada tipo de evento y espacio.",
+      "La atracción clásica que nunca puede faltar en una fiesta infantil. Nuestras camas saltarinas ofrecen horas de diversión, risas y movimiento en un espacio seguro y resistente con malla protectora perimetral. Disponibles en distintos tamaños para adaptarse a cada tipo de evento y espacio.",
     image: "/images/catalogo/camas-saltarinas.webp",
     price: "S/ 130",
     variantLabel: "Medida",
@@ -1588,6 +1797,60 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     duration: "5 horas",
     mobility: "S/ 30.00",
     accent: "blue",
+    cityVariants: {
+      lima: {
+        price: "S/ 160",
+        sizeOptions: [
+          { id: "2.4m", label: "2.4 m diámetro", price: "S/ 160", isDefault: true },
+          { id: "3.05m", label: "3.05 m diámetro", price: "S/ 180" },
+        ],
+        cardTags: ["2.4m / 3.05m", "5 hrs"],
+        description:
+          "La atracción clásica que nunca puede faltar en una fiesta infantil. Nuestras camas saltarinas ofrecen horas de diversión, risas y movimiento en un espacio seguro y resistente con malla protectora perimetral. Disponibles en Lima en medidas de 2.40 m y 3.05 m de diámetro.",
+        dimensions: "Disponible en 2.40 m o 3.05 m de diámetro",
+        mobility: "S/ 50.00",
+        bullets: [
+          { emoji: "🤸", text: "2.40 m de diámetro (S/ 160): Ideal para los más pequeños o espacios reducidos" },
+          { emoji: "⭐", text: "3.05 m de diámetro (S/ 180): Tamaño amplio perfecto para grupos de niños" },
+          { emoji: "🛡️", text: "Estructura metálica reforzada con malla de seguridad y bordes acolchados" },
+          { emoji: "⏱️", text: "Alquiler por 5 horas completas de diversión" },
+          { emoji: "🚚", text: "Incluye armado, desmontaje y desinfección (Movilidad Lima: S/ 50.00)" },
+        ],
+        includedCards: [
+          {
+            title: "Cama Saltarina a Elección",
+            description: "Trampolín circular en medida de 2.40m (S/ 160) o 3.05m (S/ 180).",
+            blobColor: "#E3F3F9",
+          },
+          {
+            title: "Malla Perimetral de Seguridad",
+            description: "Red protectora alta con cierre de seguridad y postes recubiertos.",
+            blobColor: "#FCE9EE",
+          },
+          {
+            title: "Cubrerresortes Acolchado",
+            description: "Protector circular grueso que cubre todos los resortes perimetrales.",
+            blobColor: "#EAECF7",
+          },
+          {
+            title: "Montaje y Desmontaje",
+            description: "Armado completo en tu jardín o cochera y retiro al finalizar el evento.",
+            blobColor: "#E8F4FA",
+          },
+        ],
+      },
+      arequipa: {
+        price: "S/ 130",
+        sizeOptions: [
+          { id: "2.4m", label: "2.4 m diámetro", price: "S/ 130", isDefault: true },
+          { id: "3.05m", label: "3.05 m diámetro", price: "S/ 150" },
+          { id: "4m", label: "4 m diámetro", price: "S/ 180" },
+        ],
+        cardTags: ["2.4m / 3.05m / 4m", "5 hrs"],
+        dimensions: "Disponible en 2.40 m, 3.05 m o 4.00 m de diámetro",
+        mobility: "S/ 30.00",
+      },
+    },
     bullets: [
       { emoji: "🤸", text: "2.4 m de diámetro (S/ 130): Ideal para los más pequeños o espacios reducidos" },
       { emoji: "⭐", text: "3.05 m de diámetro (S/ 150): Tamaño intermedio perfecto para grupos de niños" },
@@ -1624,24 +1887,25 @@ const RAW_PRODUCTS: RawProductSeed[] = [
   // ===========================================================================
   {
     slug: "plataforma-360",
-    title: "Plataforma 360° (Video Booth 360°)",
+    title: "Cámara 360° (Convencional e Infinita)",
     category: "sesiones-fotos",
-    collectionName: "Diamante Azul Luxury",
-    subtitle: "Luxury & Recuerdos · Plataforma giratoria de videos HD en cámara lenta",
+    collectionName: "Estación de Recuerdos",
+    availableCities: ["arequipa"],
+    subtitle: "Estación de Recuerdos · Plataforma giratoria Convencional o Infinita LED",
     description:
-      "Una experiencia inmersiva que convierte cada celebración en un recuerdo inolvidable. Nuestra Plataforma Giratoria 360° graba videos instantáneos con efecto slow motion, cámara lenta y reversa, listos para compartir al instante por WhatsApp o redes sociales con el marco y música personalizada de tu evento.",
+      "Una experiencia inmersiva que convierte cada celebración en un recuerdo inolvidable. Disponible en versión Cámara 360° Convencional o Cámara 360° Infinita con base de cristal espejado y luces LED de profundidad infinita. Graba videos HD en slow motion listos para compartir al instante con música y marco personalizado.",
     image: "/images/catalogo/plataforma-360.webp",
     price: "S/ 500",
-    variantLabel: "Tiempo",
+    variantLabel: "Modelo",
     sizeOptions: [
-      { id: "3h", label: "3 Horas", price: "S/ 500", isDefault: true },
-      { id: "4h", label: "4 Horas", price: "S/ 600" },
+      { id: "convencional-3h", label: "Convencional (3 Horas)", price: "S/ 500", isDefault: true },
+      { id: "infinita-3h", label: "Infinita LED (3 Horas)", price: "S/ 600" },
     ],
     cardTagsLabel: "Medidas",
-    cardTags: ["2.5×2.5m", "3 a 4 hrs"],
+    cardTags: ["2.5×2.5m", "3 hrs"],
     dimensions: "Espacio requerido: 2.50 m × 2.50 m",
     ages: "Niños, jóvenes y adultos (Todo tipo de eventos)",
-    duration: "3 horas (S/ 500) o 4 horas (S/ 600)",
+    duration: "3 horas",
     mobility: "S/ 30.00",
     accent: "blue",
     isFeatured: true,
@@ -1680,6 +1944,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Domo Overhead 360",
     category: "sesiones-fotos",
     collectionName: "Diamante Azul Luxury",
+    availableCities: ["arequipa"],
     subtitle: "Diamante Azul Luxury · Estructura geodésica iluminada con video 360°",
     description:
       "Un espacio que envuelve a tus invitados en una experiencia completamente diferente. El Domo Overhead 360 combina una imponente estructura geodésica con barras de iluminación LED y plataforma de video 360° inmersivo. Ideal para bodas, activaciones de marca, 15 años y eventos corporativos exclusivos.",
@@ -1733,6 +1998,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Estación de Fotos",
     category: "sesiones-fotos",
     collectionName: "Diamante Azul Luxury",
+    availableCities: ["arequipa"],
     subtitle: "Diamante Azul Luxury · Cabina fotográfica con iluminación profesional",
     description:
       "Una experiencia profesional que captura la esencia y elegancia de cada invitado en alta resolución. Nuestra Estación de Fotos cuenta con cámara profesional, aro de luz LED, fotografías impresas al instante, alfombrado elegante y divertidos accesorios temáticos.",
@@ -1788,6 +2054,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Sillas Metálicas Tapizadas",
     category: "complementos-extras",
     collectionName: "Complementos y Extras",
+    availableCities: ["arequipa"],
     subtitle: "Mobiliario para Eventos · Sillas metálicas con asiento tapizado acolchado",
     description:
       "Servicio de alquiler de Sillas Metálicas especiales para darle un toque elegante y cómodo a tus reuniones al aire libre o en interior. Cuentan con estructura resistente y asiento tapizado acolchado especial para alto tránsito (altura de la silla: 94 cm).",
@@ -1839,6 +2106,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Generador Eléctrico 8500W",
     category: "complementos-extras",
     collectionName: "Complementos y Extras",
+    availableCities: ["lima", "arequipa"],
     subtitle: "Energía Autónoma · Equipo electrógeno portátil para eventos sin punto de luz",
     description:
       "Generador eléctrico de alta potencia (8500 watts) ideal para alimentar inflables grandes o múltiples turbinas en parques, clubes, playas o locales abiertos donde no se dispone de punto de electricidad cercano. Incluye gasolina para 5 horas continuas de evento.",
@@ -1855,6 +2123,22 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     duration: "5 horas (con gasolina incluida)",
     mobility: "Depende de la zona",
     accent: "blue",
+    cityVariants: {
+      lima: {
+        price: "S/ 300",
+        sizeOptions: [
+          { id: "8500w-5h", label: "8500 Watts", price: "S/ 300", isDefault: true },
+        ],
+        mobility: "S/ 50.00",
+      },
+      arequipa: {
+        price: "S/ 250",
+        sizeOptions: [
+          { id: "8500w-5h", label: "8500 Watts", price: "S/ 250", isDefault: true },
+        ],
+        mobility: "Depende de la zona",
+      },
+    },
     bullets: [
       { emoji: "⚡", text: "Alta potencia de 8500 watts para inflables grandes o múltiples equipos" },
       { emoji: "⛽", text: "Incluye gasolina completa para 5 horas de funcionamiento" },
@@ -1890,6 +2174,7 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     title: "Generador Eléctrico 3600W",
     category: "complementos-extras",
     collectionName: "Complementos y Extras",
+    availableCities: ["arequipa"],
     subtitle: "Energía Autónoma · Equipo electrógeno compacto para inflables en exteriores",
     description:
       "Generador eléctrico práctico de 3600 watts de potencia para eventos en exteriores o jardines sin tomacorriente cercano. Ideal para alimentar una turbina de inflable o estación recreativa con total autonomía. Incluye gasolina por 5 horas.",
@@ -1947,46 +2232,154 @@ function buildShortLines(title: string): [string, string] {
   return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")]
 }
 
-export const PACKAGES_DATA: InflatablePackage[] = RAW_PRODUCTS.map((seed) => {
-  const catInfo =
-    PRODUCT_CATEGORIES.find((c) => c.slug === seed.category) ??
-    PRODUCT_CATEGORIES[0]
-  const galleryList = seed.images && seed.images.length > 0 ? seed.images : [seed.image]
+function buildCitySpecs(
+  catLabel: string,
+  seed: RawProductSeed,
+  city: CatalogCitySlug,
+  variant?: RawCityVariantSeed
+): PackageSpecRow[] {
+  const dimensions = variant?.dimensions ?? seed.dimensions
+  const duration = variant?.duration ?? seed.duration
+  const mobility = variant?.mobility ?? seed.mobility
+  const extraHour = variant?.extraHour ?? seed.extraHour
+  const extraSpecs = variant?.extraSpecs ?? seed.extraSpecs
 
-  const baseSpecs: PackageSpecRow[] = [
-    { label: "Categoría", value: catInfo.label },
-    { label: "Línea / Colección", value: seed.collectionName },
-    { label: "Medidas / Formato", value: seed.dimensions },
-    { label: "Tiempo de alquiler", value: seed.duration },
-    { label: "Edad / Público", value: seed.ages },
-    { label: "Movilidad referencial", value: seed.mobility },
-  ]
-  if (seed.extraHour) {
-    baseSpecs.push({ label: "Hora adicional", value: seed.extraHour })
-  }
-  if (seed.extraSpecs) {
-    baseSpecs.push(...seed.extraSpecs)
-  }
-
-  const accordions: PackageAccordionItem[] = [
+  const specs: PackageSpecRow[] = [
     {
-      title: "Condiciones de reserva y servicio",
-      content:
-        "Se reserva la fecha con el 50% de adelanto (vía Yape al 948 311 603 o transferencia bancaria BCP) y el 50% restante se cancela el día del evento en cuanto el equipo quede instalado en la locación. Los precios del catálogo no incluyen IGV. Reservas sujetas a disponibilidad de fecha.",
+      label: "Sede / Catálogo",
+      value:
+        city === "lima"
+          ? "Lima (Lima Moderna y distritos cercanos)"
+          : "Arequipa Metropolitana",
+    },
+    { label: "Categoría", value: catLabel },
+    { label: "Línea / Colección", value: seed.collectionName },
+    { label: "Medidas / Formato", value: dimensions },
+    { label: "Tiempo de alquiler", value: duration },
+    { label: "Edad / Público", value: seed.ages },
+    { label: "Movilidad referencial", value: mobility },
+  ]
+
+  if (extraHour) {
+    specs.push({ label: "Hora adicional", value: extraHour })
+  }
+  if (extraSpecs) {
+    specs.push(...extraSpecs)
+  }
+  if (city === "lima" && seed.category !== "complementos-extras") {
+    specs.push({
+      label: "Tarifa según asistentes",
+      value: "Hasta 299: Precio catálogo · 300–599: +30% · 600+: +40%",
+    })
+  }
+  return specs
+}
+
+function buildCityAccordions(
+  seed: RawProductSeed,
+  city: CatalogCitySlug,
+  variant?: RawCityVariantSeed
+): PackageAccordionItem[] {
+  const mobility = variant?.mobility ?? seed.mobility
+  const extraHour = variant?.extraHour ?? seed.extraHour
+
+  if (city === "lima") {
+    const items: PackageAccordionItem[] = [
+      {
+        title: "Condiciones de reserva y servicio (Lima)",
+        content: `Se reserva la fecha con el 50% de adelanto (vía Yape al 948 311 603 o transferencia bancaria BCP) y el 50% restante se cancela el día del evento al quedar instalado el equipo. Los precios del catálogo no incluyen IGV. Movilidad referencial en Lima: ${mobility}${extraHour ? ` · Hora adicional: ${extraHour}` : ""}.`,
+      },
+      {
+        title: "Promoción Paquetes Lima (-10% en el 2.° producto)",
+        content:
+          "¡Combina tu inflable con cualquier otro producto del catálogo de Lima y recibe 10% de descuento en el producto de menor precio! Destacado: Paquete Mega Circuito Encanto + Tobogán de Ensueño a S/ 1,380 (precio regular S/ 1,450).",
+      },
+      {
+        title: "Tarifas según cantidad de asistentes (Lima)",
+        content:
+          "Hasta 299 asistentes: Precio de Catálogo · De 300 a 599 asistentes: +30% · A partir de 600 asistentes: +40%. Aplica para eventos privados y corporativos.",
+      },
+      {
+        title: "Zonas de cobertura y electricidad (Lima)",
+        content:
+          seed.category === "complementos-extras"
+            ? "Atendemos Lima Moderna (Santiago de Surco, Miraflores, San Borja, San Isidro, Magdalena del Mar, Surquillo, San Luis) y zonas cercanas. Nuestro equipo deja el generador instalado, probado y con gasolina por 5 horas."
+            : "Atendemos Lima Moderna (Santiago de Surco, Miraflores, San Borja, San Isidro, Magdalena del Mar, Surquillo, San Luis) y zonas cercanas. Se requiere un punto de luz estándar 220V cercano (el inflable no incluye generador eléctrico; disponible el Generador 8500W por S/ 300).",
+      },
+    ]
+    return items
+  }
+
+  return [
+    {
+      title: "Condiciones de reserva y servicio (Arequipa)",
+      content: `Se reserva la fecha con el 50% de adelanto (vía Yape al 948 311 603 o transferencia bancaria BCP) y el 50% restante se cancela el día del evento en cuanto el equipo quede instalado en la locación. Los precios del catálogo no incluyen IGV. Movilidad referencial en Arequipa: ${mobility}${extraHour ? ` · Hora adicional: ${extraHour}` : ""}.`,
     },
     {
-      title: "Zonas de cobertura (Lima Moderna y Arequipa)",
+      title: "Zonas de cobertura en Arequipa",
       content:
-        "En Lima atendemos principalmente Lima Moderna (San Isidro, Miraflores, Santiago de Surco, San Borja, Magdalena del Mar, Surquillo y San Luis) y zonas cercanas donde sea viable brindar el servicio. También brindamos cobertura completa para eventos y cumpleaños en la ciudad de Arequipa.",
+        "Atendemos en toda Arequipa Metropolitana: Cayma, Yanahuara, Cerro Colorado, José Luis Bustamante y Rivero, Cercado, Sachaca, Paucarpata y distritos aledaños.",
     },
     {
       title: "Requisitos de espacio y electricidad",
       content:
         seed.category === "complementos-extras"
-          ? "Nuestro equipo coordina previamente la entrega, ubicación segura e instalación del equipamiento en tu locación según la zona del evento."
-          : "Para el funcionamiento del equipo se requiere contar con un punto de luz (tomacorriente estándar 220V) cercano a la zona de instalación. El alquiler del inflable no incluye generador eléctrico (disponible como complemento en la sección Extras).",
+          ? "Nuestro equipo coordina previamente la entrega, ubicación segura e instalación del equipamiento en tu locación según la zona del evento en Arequipa."
+          : "Para el funcionamiento del equipo se requiere contar con un punto de luz (tomacorriente estándar 220V) cercano a la zona de instalación. El alquiler no incluye generador eléctrico (disponibles Generadores de 3600W a S/ 180 y 8500W a S/ 250 en la sección Extras).",
     },
   ]
+}
+
+function buildRentalDurationPill(tags: string[]): string {
+  if (tags[1] === "3 hrs") return "3 Horas"
+  if (tags[1] === "Por evento") return "Por Evento"
+  return "5 Horas"
+}
+
+export const PACKAGES_DATA: InflatablePackage[] = RAW_PRODUCTS.map((seed) => {
+  const catInfo =
+    PRODUCT_CATEGORIES.find((c) => c.slug === seed.category) ??
+    PRODUCT_CATEGORIES[0]
+  const galleryList =
+    seed.images && seed.images.length > 0 ? seed.images : [seed.image]
+
+  const primaryCity: CatalogCitySlug = seed.availableCities.includes("lima")
+    ? "lima"
+    : "arequipa"
+
+  const cityOverrides: Partial<Record<CatalogCitySlug, PackageCityOverride>> = {}
+
+  for (const city of seed.availableCities) {
+    const variant = seed.cityVariants?.[city]
+    const vTags = variant?.cardTags ?? seed.cardTags
+    const vDimensions = variant?.dimensions ?? seed.dimensions
+    const vDuration = variant?.duration ?? seed.duration
+    const vDescription = variant?.description ?? seed.description
+
+    cityOverrides[city] = {
+      price: variant?.price ?? seed.price,
+      regularPrice: variant?.regularPrice ?? seed.regularPrice,
+      variantLabel: variant?.variantLabel ?? seed.variantLabel ?? "Medida",
+      rentalDurationPill: buildRentalDurationPill(vTags),
+      sizeOptions: variant?.sizeOptions ?? seed.sizeOptions,
+      cardTags: vTags,
+      subtitle: variant?.subtitle ?? seed.subtitle,
+      shortDescription: vDescription,
+      fullDescription: vDescription,
+      detailsIntro: vDescription,
+      featureBullets: variant?.bullets ?? seed.bullets,
+      includedCards: variant?.includedCards ?? seed.includedCards,
+      tableSpecs: buildCitySpecs(catInfo.label, seed, city, variant),
+      accordions: buildCityAccordions(seed, city, variant),
+      specs: {
+        minSpace: vDimensions,
+        heightClearance: vDimensions,
+        durationHours: vDuration,
+      },
+    }
+  }
+
+  const defaultOverride = cityOverrides[primaryCity]!
 
   return {
     slug: seed.slug,
@@ -1996,44 +2389,53 @@ export const PACKAGES_DATA: InflatablePackage[] = RAW_PRODUCTS.map((seed) => {
     collectionName: seed.collectionName,
     tierName: catInfo.label,
     title: seed.title,
-    subtitle: seed.subtitle,
-    shortDescription: seed.description,
-    fullDescription: seed.description,
+    subtitle: defaultOverride.subtitle ?? seed.subtitle,
+    shortDescription: defaultOverride.shortDescription ?? seed.description,
+    fullDescription: defaultOverride.fullDescription ?? seed.description,
     image: seed.image,
     images: galleryList,
     accent: seed.accent,
     isFeatured: seed.isFeatured,
     featuredLabel: seed.collectionName,
     isNew: seed.isNew,
+    availableCities: seed.availableCities,
+    cityOverrides,
     categories: ["casa", "jardin"],
-    price: seed.price,
-    regularPrice: undefined,
-    variantLabel: seed.variantLabel ?? "Medida",
-    rentalDurationPill: seed.cardTags[1] === "3 hrs" ? "3 Horas" : seed.cardTags[1] === "Por evento" ? "Por Evento" : "5 Horas",
-    sizeOptions: seed.sizeOptions,
+    price: defaultOverride.price,
+    regularPrice: defaultOverride.regularPrice,
+    variantLabel: defaultOverride.variantLabel ?? "Medida",
+    rentalDurationPill:
+      defaultOverride.rentalDurationPill ?? buildRentalDurationPill(seed.cardTags),
+    sizeOptions: defaultOverride.sizeOptions,
     cardTagsLabel: seed.cardTagsLabel,
-    cardTags: seed.cardTags,
-    featureBullets: seed.bullets,
-    includedCards: seed.includedCards,
+    cardTags: defaultOverride.cardTags ?? seed.cardTags,
+    featureBullets: defaultOverride.featureBullets ?? seed.bullets,
+    includedCards: defaultOverride.includedCards ?? seed.includedCards,
     detailsHeading: {
       line1: `${seed.title}.`,
       line2: "Diversión segura y garantizada.",
     },
-    detailsIntro: seed.description,
-    tableSpecs: baseSpecs,
-    accordions,
+    detailsIntro: defaultOverride.detailsIntro ?? seed.description,
+    tableSpecs: defaultOverride.tableSpecs,
+    accordions: defaultOverride.accordions,
     reviewColumns: DEFAULT_REVIEW_COLUMNS,
     specs: {
-      minSpace: seed.dimensions,
-      heightClearance: seed.dimensions,
+      minSpace: defaultOverride.specs?.minSpace ?? seed.dimensions,
+      heightClearance: defaultOverride.specs?.heightClearance ?? seed.dimensions,
       recommendedAges: seed.ages,
       simultaneousCapacity: seed.ages,
-      durationHours: seed.duration,
+      durationHours: defaultOverride.specs?.durationHours ?? seed.duration,
       powerRequirement: "1 punto de luz 220V cercano",
       setupAdvanceTime: "Instalación anticipada incluida",
     },
-    preliminaryHighlights: seed.bullets.slice(0, 3).map((b) => b.text),
-    includedItems: seed.includedCards.map((c) => `${c.title}: ${c.description}`),
+    preliminaryHighlights: (
+      defaultOverride.featureBullets ?? seed.bullets
+    )
+      .slice(0, 3)
+      .map((b) => b.text),
+    includedItems: (
+      defaultOverride.includedCards ?? seed.includedCards
+    ).map((c) => `${c.title}: ${c.description}`),
     idealFor: [catInfo.label, seed.collectionName],
     galleryPlaceholders: galleryList.map((imgUrl, idx) => ({
       id: `${seed.slug}-img-${idx + 1}`,
@@ -2067,6 +2469,87 @@ const LEGACY_SLUG_ALIASES: Record<string, string> = {
   "celeste-diamante": "castillo-con-piscina-de-pelotas",
   "mini-blanco": "piscina-inflable-de-pelotas",
   "mini-arcoiris": "soft-play",
+  "inflable-obstaculos": "carrera-de-obstaculos",
+  "piscina-con-dos-botes": "piscina-con-botes-flotantes",
+}
+
+export function isPackageAvailableInCity(
+  pkg: InflatablePackage,
+  city: CatalogCitySlug
+): boolean {
+  if (!pkg.availableCities || pkg.availableCities.length === 0) {
+    return true
+  }
+  return pkg.availableCities.includes(city)
+}
+
+export function resolvePackageForCity(
+  pkg: InflatablePackage,
+  city: CatalogCitySlug
+): InflatablePackage {
+  const effectiveCity: CatalogCitySlug = isPackageAvailableInCity(pkg, city)
+    ? city
+    : pkg.availableCities?.[0] ?? city
+
+  const override = pkg.cityOverrides?.[effectiveCity]
+  if (!override) return pkg
+
+  const bullets = override.featureBullets ?? pkg.featureBullets
+  const cards = override.includedCards ?? pkg.includedCards
+
+  return {
+    ...pkg,
+    price: override.price,
+    regularPrice: override.regularPrice,
+    variantLabel: override.variantLabel ?? pkg.variantLabel,
+    rentalDurationPill: override.rentalDurationPill ?? pkg.rentalDurationPill,
+    sizeOptions:
+      override.sizeOptions && override.sizeOptions.length > 0
+        ? override.sizeOptions
+        : pkg.sizeOptions,
+    cardTags: override.cardTags ?? pkg.cardTags,
+    subtitle: override.subtitle ?? pkg.subtitle,
+    shortDescription: override.shortDescription ?? pkg.shortDescription,
+    fullDescription: override.fullDescription ?? pkg.fullDescription,
+    detailsIntro: override.detailsIntro ?? pkg.detailsIntro,
+    featureBullets: bullets,
+    includedCards: cards,
+    tableSpecs:
+      override.tableSpecs && override.tableSpecs.length > 0
+        ? override.tableSpecs
+        : pkg.tableSpecs,
+    accordions:
+      override.accordions && override.accordions.length > 0
+        ? override.accordions
+        : pkg.accordions,
+    specs: {
+      ...pkg.specs,
+      ...(override.specs ?? {}),
+    },
+    preliminaryHighlights: bullets.slice(0, 3).map((b) => b.text),
+    includedItems: cards.map((c) => `${c.title}: ${c.description}`),
+  }
+}
+
+export function getPackagesForCity(
+  packages: InflatablePackage[],
+  city: CatalogCitySlug
+): InflatablePackage[] {
+  return packages
+    .filter((pkg) => isPackageAvailableInCity(pkg, city))
+    .map((pkg) => resolvePackageForCity(pkg, city))
+}
+
+export function getCategoriesForCity(
+  packages: InflatablePackage[],
+  city: CatalogCitySlug
+): ProductCategoryInfo[] {
+  const cityPackages = packages.filter((pkg) =>
+    isPackageAvailableInCity(pkg, city)
+  )
+  return PRODUCT_CATEGORIES.filter((cat) =>
+    cityPackages.some((pkg) => pkg.category === cat.slug)
+  )
 }
 
 export function getPackageBySlug(slug: string): InflatablePackage | undefined {

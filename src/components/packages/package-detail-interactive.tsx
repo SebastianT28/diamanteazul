@@ -6,9 +6,12 @@ import Link from "next/link"
 import {
   MODEL_SWITCHER_ITEMS,
   buildWhatsAppUrl,
+  getPackagesForCity,
+  isPackageAvailableInCity,
+  resolvePackageForCity,
   type InflatablePackage,
 } from "@/data/packages"
-import { useCity } from "@/lib/city-context"
+import { CITY_CONFIG, useCity, type CitySlug } from "@/lib/city-context"
 import { trackProductClick } from "@/lib/track-click"
 
 interface PackageDetailInteractiveProps {
@@ -18,10 +21,32 @@ interface PackageDetailInteractiveProps {
 export function PackageDetailInteractive({
   pkg: initialPkg,
 }: PackageDetailInteractiveProps) {
-  const { city, cityConfig, catalogProducts } = useCity()
+  const { city, cityConfig, allCatalogProducts } = useCity()
+  const rawPkg = React.useMemo(
+    () =>
+      allCatalogProducts.find((p) => p.slug === initialPkg.slug) ?? initialPkg,
+    [allCatalogProducts, initialPkg]
+  )
+
+  const isAvailableInSelectedCity = React.useMemo(
+    () => isPackageAvailableInCity(rawPkg, city),
+    [rawPkg, city]
+  )
+
+  const productCity: CitySlug = isAvailableInSelectedCity
+    ? city
+    : (rawPkg.availableCities?.[0] ?? city)
+
+  const productCityConfig = CITY_CONFIG[productCity]
+
   const pkg = React.useMemo(
-    () => catalogProducts.find((p) => p.slug === initialPkg.slug) ?? initialPkg,
-    [catalogProducts, initialPkg]
+    () => resolvePackageForCity(rawPkg, productCity),
+    [rawPkg, productCity]
+  )
+
+  const productCityCatalog = React.useMemo(
+    () => getPackagesForCity(allCatalogProducts, productCity),
+    [allCatalogProducts, productCity]
   )
 
   const defaultSizeIdx = React.useMemo(() => {
@@ -50,8 +75,8 @@ export function PackageDetailInteractive({
     setSelectedThumbIdx(0)
     setSelectedSizeIdx(defaultSizeIdx)
     setLightboxOpen(false)
-    trackProductClick(pkg.slug, "view", city, "pdp")
-  }, [pkg.slug, defaultSizeIdx, city])
+    trackProductClick(pkg.slug, "view", productCity, "pdp")
+  }, [pkg.slug, defaultSizeIdx, productCity])
 
   React.useEffect(() => {
     if (!lightboxOpen) return
@@ -114,7 +139,7 @@ export function PackageDetailInteractive({
   const hasMultipleImages = galleryImages.length > 1
 
   const relatedCategoryModels = React.useMemo(() => {
-    const inCat = catalogProducts.filter((m) => m.category === pkg.category)
+    const inCat = productCityCatalog.filter((m) => m.category === pkg.category)
     if (inCat.length === 0) {
       return MODEL_SWITCHER_ITEMS.filter((m) => m.category === pkg.category)
     }
@@ -140,7 +165,7 @@ export function PackageDetailInteractive({
         image: item.image,
       }
     })
-  }, [pkg.category, catalogProducts])
+  }, [pkg.category, productCityCatalog])
 
   const handlePrevThumb = () => {
     setSelectedThumbIdx(
@@ -154,9 +179,18 @@ export function PackageDetailInteractive({
 
   const whatsappUrl = React.useMemo(() => {
     const productPageUrl = `${siteOrigin}/paquetes/${pkg.slug}`
-    const customMessage = `Buen día, quisiera consultar disponibilidad para alquilar ${pkg.title} en ${cityConfig.whatsappCityLabel}.\n${productPageUrl}`
+    const variantSuffix =
+      pkg.sizeOptions.length > 1 ? ` (${activeSize.label})` : ""
+    const customMessage = `Buen día, quisiera consultar disponibilidad para alquilar ${pkg.title}${variantSuffix} en ${productCityConfig.whatsappCityLabel}.\n${productPageUrl}`
     return buildWhatsAppUrl({ customMessage })
-  }, [pkg.slug, pkg.title, cityConfig.whatsappCityLabel, siteOrigin])
+  }, [
+    pkg.slug,
+    pkg.title,
+    pkg.sizeOptions.length,
+    activeSize.label,
+    productCityConfig.whatsappCityLabel,
+    siteOrigin,
+  ])
 
   return (
     <main className="hbr-pdp">
@@ -279,13 +313,29 @@ export function PackageDetailInteractive({
 
           {/* Right Column: Rounded White Card Panel */}
           <section className="product-right-content">
-            {/* Category & Collection Pill */}
+            {/* Category, Collection & Active City Pill */}
             <div className="comments-note">
               <span className="comments-note__stars">★★★★★</span>
               <p className="comments-note__text">
                 {pkg.categoryName} · {pkg.collectionName}
               </p>
+              <span className="pdp-city-pill">
+                Sede {productCityConfig.name}
+              </span>
             </div>
+
+            {!isAvailableInSelectedCity && (
+              <div className="pdp-city-exclusive-notice" role="status">
+                <span>
+                  Modelo exclusivo del catálogo de{" "}
+                  <strong>{productCityConfig.name}</strong> (tarifas mostradas
+                  para {productCityConfig.name}).
+                </span>{" "}
+                <Link href={`${cityConfig.homePath}#hbr-home-range`}>
+                  Ver catálogo de {cityConfig.name} →
+                </Link>
+              </div>
+            )}
 
             {/* Product Heading */}
             <h1 className="page-heading" id="productTitle">
@@ -321,81 +371,44 @@ export function PackageDetailInteractive({
 
             <div className="product-information-divider" />
 
-            {/* Separated Medida & Tiempo Selector Pills */}
+            {/* Separated Medida / Modelo & Tiempo Selector Pills */}
             <div
               className="product-variants-row"
               role="group"
               aria-label={`${pkg.variantLabel} y Tiempo`}
             >
-              {pkg.slug === "plataforma-360" ? (
-                <>
-                  <div className="product-variants-group">
-                    <span className="product-variants-label">Medida</span>
-                    <span className="size-pill is-active">
+              <div
+                className="product-variants-group"
+                role="radiogroup"
+                aria-label={pkg.variantLabel}
+              >
+                <span className="product-variants-label">
+                  {pkg.variantLabel}
+                </span>
+                {pkg.sizeOptions.map((option, idx) => {
+                  const isActive = idx === selectedSizeIdx
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      className={`size-pill ${isActive ? "is-active" : ""}`}
+                      onClick={() => setSelectedSizeIdx(idx)}
+                    >
                       <span className="size-pill__radio">✓</span>
-                      <span>2.5m × 2.5m</span>
-                    </span>
-                  </div>
-                  <div
-                    className="product-variants-group"
-                    role="radiogroup"
-                    aria-label="Tiempo"
-                  >
-                    <span className="product-variants-label">Tiempo</span>
-                    {pkg.sizeOptions.map((option, idx) => {
-                      const isActive = idx === selectedSizeIdx
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isActive}
-                          className={`size-pill ${isActive ? "is-active" : ""}`}
-                          onClick={() => setSelectedSizeIdx(idx)}
-                        >
-                          <span className="size-pill__radio">✓</span>
-                          <span>{option.label}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div
-                    className="product-variants-group"
-                    role="radiogroup"
-                    aria-label={pkg.variantLabel}
-                  >
-                    <span className="product-variants-label">
-                      {pkg.variantLabel}
-                    </span>
-                    {pkg.sizeOptions.map((option, idx) => {
-                      const isActive = idx === selectedSizeIdx
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isActive}
-                          className={`size-pill ${isActive ? "is-active" : ""}`}
-                          onClick={() => setSelectedSizeIdx(idx)}
-                        >
-                          <span className="size-pill__radio">✓</span>
-                          <span>{option.label}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                  <div className="product-variants-group">
-                    <span className="product-variants-label">Tiempo</span>
-                    <span className="size-pill is-active">
-                      <span className="size-pill__radio">✓</span>
-                      <span>{pkg.rentalDurationPill}</span>
-                    </span>
-                  </div>
-                </>
-              )}
+                      <span>{option.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="product-variants-group">
+                <span className="product-variants-label">Tiempo</span>
+                <span className="size-pill is-active">
+                  <span className="size-pill__radio">✓</span>
+                  <span>{pkg.rentalDurationPill}</span>
+                </span>
+              </div>
             </div>
 
             {/* Same-Category Switcher Grid */}
@@ -422,7 +435,12 @@ export function PackageDetailInteractive({
                         aria-current={isCurrent ? "page" : undefined}
                         onClick={() => {
                           if (!isCurrent) {
-                            trackProductClick(model.slug, "view", city, "card")
+                            trackProductClick(
+                              model.slug,
+                              "view",
+                              productCity,
+                              "card"
+                            )
                           }
                         }}
                       >
@@ -475,7 +493,7 @@ export function PackageDetailInteractive({
                   Incluye{" "}
                   <strong>montaje, desinfección y personal de apoyo</strong> en{" "}
                   <strong>
-                    {city === "lima" ? "Lima Moderna" : "Arequipa"}
+                    {productCity === "lima" ? "Lima Moderna" : "Arequipa"}
                   </strong>
                 </div>
                 <div className="delivery-countdown-banner__line2">
@@ -493,7 +511,9 @@ export function PackageDetailInteractive({
               target="_blank"
               rel="noopener noreferrer"
               className="add-to-cart-whatsapp"
-              onClick={() => trackProductClick(pkg.slug, "whatsapp", city)}
+              onClick={() =>
+                trackProductClick(pkg.slug, "whatsapp", productCity)
+              }
             >
               <svg
                 viewBox="0 0 24 24"
@@ -843,7 +863,7 @@ export function PackageDetailInteractive({
             target="_blank"
             rel="noopener noreferrer"
             className="hbc-sticky-atc__btn"
-            onClick={() => trackProductClick(pkg.slug, "whatsapp", city)}
+            onClick={() => trackProductClick(pkg.slug, "whatsapp", productCity)}
           >
             <span>Reservar WhatsApp</span>
           </a>

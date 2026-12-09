@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  PACKAGES_DATA,
   PRODUCT_CATEGORIES,
+  getCategoriesForCity,
+  getPackagesForCity,
   type ProductCategorySlug,
 } from "@/data/packages";
 import { CITY_CONFIG, useCity, type CitySlug } from "@/lib/city-context";
@@ -260,7 +261,7 @@ export function HomeInteractive({
 }: {
   initialCity?: CitySlug;
 } = {}) {
-  const { city, switchCity, catalogProducts } = useCity();
+  const { city, switchCity, allCatalogProducts } = useCity();
   const [clientMounted, setClientMounted] = useState(false);
 
   useEffect(() => {
@@ -269,6 +270,16 @@ export function HomeInteractive({
 
   const effectiveCity: CitySlug = clientMounted ? city : (initialCity ?? city);
   const activeCityConfig = CITY_CONFIG[effectiveCity];
+
+  const cityProducts = useMemo(
+    () => getPackagesForCity(allCatalogProducts, effectiveCity),
+    [allCatalogProducts, effectiveCity]
+  );
+
+  const visibleCategories = useMemo(
+    () => getCategoriesForCity(allCatalogProducts, effectiveCity),
+    [allCatalogProducts, effectiveCity]
+  );
 
   const handleExploreCityCatalog = (targetCity: CitySlug) => {
     switchCity(targetCity);
@@ -279,6 +290,15 @@ export function HomeInteractive({
   };
 
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("all");
+
+  useEffect(() => {
+    if (
+      activeFilter !== "all" &&
+      !visibleCategories.some((cat) => cat.slug === activeFilter)
+    ) {
+      setActiveFilter("all");
+    }
+  }, [activeFilter, visibleCategories]);
   const [isMobileUsps, setIsMobileUsps] = useState(false);
   const [reviewColumnCount, setReviewColumnCount] = useState(3);
   const [poppedBubbles, setPoppedBubbles] = useState<Record<number, boolean>>({});
@@ -573,9 +593,9 @@ export function HomeInteractive({
             aria-pressed={activeFilter === "all"}
             onClick={() => setActiveFilter("all")}
           >
-            Todos ({catalogProducts.length})
+            Todos ({cityProducts.length})
           </button>
-          {PRODUCT_CATEGORIES.map((cat) => (
+          {visibleCategories.map((cat) => (
             <button
               key={cat.slug}
               type="button"
@@ -589,7 +609,7 @@ export function HomeInteractive({
         </div>
 
         <div className="hbr-catalog-grid" id="da-catalog-grid">
-          {catalogProducts.map((pkg) => {
+          {cityProducts.map((pkg) => {
             const isHidden =
               activeFilter !== "all" && pkg.category !== activeFilter;
             return (

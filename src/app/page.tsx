@@ -56,7 +56,7 @@ const HOME_JSON_LD = {
     { "@type": "AdministrativeArea", name: "Surquillo, Lima" },
     { "@type": "AdministrativeArea", name: "San Luis, Lima" },
   ],
-  priceRange: "S/ 45 - S/ 1,400",
+  priceRange: "S/ 160 - S/ 1,380",
 };
 
 export default async function HomePage() {

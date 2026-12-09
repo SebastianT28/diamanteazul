@@ -8,7 +8,11 @@ import {
   saveCatalogProduct,
   type AdminProductFormInput,
 } from "@/lib/admin-db"
-import { PACKAGES_DATA, type ProductCategorySlug } from "@/data/packages"
+import {
+  PACKAGES_DATA,
+  type CatalogCitySlug,
+  type ProductCategorySlug,
+} from "@/data/packages"
 
 export async function GET() {
   const session = await getAuthenticatedAdmin()
@@ -50,7 +54,21 @@ export async function POST(req: NextRequest) {
     const collectionName = String(
       formData.get("collectionName") ?? "Línea Dreamy Pastel"
     ).trim()
-    const price = String(formData.get("price") ?? "").trim()
+    const citiesScope = String(formData.get("citiesScope") ?? "both").trim()
+    const availableCities: CatalogCitySlug[] =
+      citiesScope === "lima"
+        ? ["lima"]
+        : citiesScope === "arequipa"
+          ? ["arequipa"]
+          : ["lima", "arequipa"]
+
+    const rawPrice = String(formData.get("price") ?? "").trim()
+    const priceLima = String(formData.get("priceLima") ?? "").trim()
+    const priceArequipa = String(formData.get("priceArequipa") ?? "").trim()
+    const price = availableCities.includes("lima")
+      ? priceLima || rawPrice
+      : priceArequipa || rawPrice
+
     const dimensions = String(formData.get("dimensions") ?? "").trim()
     const cardDimensionTag = String(
       formData.get("cardDimensionTag") ?? ""
@@ -113,6 +131,9 @@ export async function POST(req: NextRequest) {
       category,
       collectionName,
       price,
+      priceLima: priceLima || undefined,
+      priceArequipa: priceArequipa || undefined,
+      availableCities,
       dimensions,
       cardDimensionTag: cardDimensionTag || undefined,
       rentalDurationTag,
