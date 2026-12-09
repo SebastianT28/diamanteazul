@@ -352,10 +352,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Un inflable lleno de colores pastel que invita a los niños a saltar, deslizarse y divertirse sin parar. Cuenta con un arcoíris de entrada, una amplia zona de saltos, un tobogán integrado y una piscina de pelotas que hará cada momento inolvidable. ¡Perfecto para cumpleaños, fiestas y eventos especiales!",
     image: "/images/catalogo/arcoiris-magico.webp",
-    images: [
-      "/images/catalogo/arcoiris-magico.webp",
-      "/images/catalogo/arcoiris-magico-02.webp",
-    ],
     price: "S/ 600",
     variantLabel: "Medida",
     sizeOptions: [
@@ -466,11 +462,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Un divertido castillo inflable que invita a saltar, deslizarse y explorar sin parar. Con su tobogán integrado, arco de entrada y torres encantadoras en tonos pastel, se convierte en el escenario perfecto para vivir momentos llenos de alegría y risas.",
     image: "/images/catalogo/castillo-de-ensueno.webp",
-    images: [
-      "/images/catalogo/castillo-de-ensueno.webp",
-      "/images/catalogo/castillo-de-ensueno-02.webp",
-      "/images/catalogo/castillo-de-ensueno-03.webp",
-    ],
     price: "S/ 600",
     variantLabel: "Medida",
     sizeOptions: [
@@ -653,10 +644,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestro Castillo Inflable blanco tiene múltiples usos. Se puede utilizar como área de juegos para niños, decoración de fiestas temáticas, sesión de fotos, revelación de género, bodas, fiestas y eventos corporativos para proporcionar diversión y emoción sin fin. Incluye pelotas de colores y una pequeña decoración con globos según la temática de la fiesta.",
     image: "/images/catalogo/castillo-con-piscina-de-pelotas.webp",
-    images: [
-      "/images/catalogo/castillo-con-piscina-de-pelotas.webp",
-      "/images/catalogo/castillo-con-piscina-de-pelotas-02.webp",
-    ],
     price: "S/ 350",
     variantLabel: "Medida",
     sizeOptions: [
@@ -710,10 +697,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestro divertido Castillo de rebote inflable blanco para niños brinda entretenimiento sin fin y fomenta el juego imaginativo activo para niños (edad sugerida: de 0 a 6 años). ¡El tobogán solo aumenta la diversión! Incluye una pequeña decoración con globos según la temática de la fiesta.",
     image: "/images/catalogo/castillo-blanco-con-tobogan.webp",
-    images: [
-      "/images/catalogo/castillo-blanco-con-tobogan.webp",
-      "/images/catalogo/castillo-blanco-con-tobogan-02.webp",
-    ],
     price: "S/ 350",
     variantLabel: "Medida",
     sizeOptions: [
@@ -873,10 +856,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Sus invitados experimentarán la emoción mientras se deslizan por 5 metros de diversión inflable. Este tobogán inflable clásico es ideal para niños de hasta 12 años. Cuenta con una escalera para subir a la cima y una cubierta de malla superior para mantener seguros a los invitados.",
     image: "/images/catalogo/super-slide.webp",
-    images: [
-      "/images/catalogo/super-slide.webp",
-      "/images/catalogo/super-slide-02.webp",
-    ],
     price: "S/ 420",
     variantLabel: "Medida",
     sizeOptions: [
@@ -930,11 +909,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestro Tobogán de Obstáculos Divertidos es perfecto para tu fiesta ya que es versátil para cada edad hasta los 12 años; tiene un divertido tobogán que lleva a la zona de obstáculos y túneles en donde se divierten los más pequeños también.",
     image: "/images/catalogo/tobogan-inflable-con-obstaculos.webp",
-    images: [
-      "/images/catalogo/tobogan-inflable-con-obstaculos.webp",
-      "/images/catalogo/tobogan-inflable-con-obstaculos-02.webp",
-      "/images/catalogo/tobogan-inflable-con-obstaculos-03.webp",
-    ],
     price: "S/ 460",
     variantLabel: "Medida",
     sizeOptions: [
@@ -988,10 +962,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestro Tobogán inflable de bloques cuenta con obstáculos divertidos, escalones, trampolín y colores brillantes. Definitivamente, un inflable novedoso que será la atracción principal de tu fiesta.",
     image: "/images/catalogo/tobogan-inflable-de-bloques.webp",
-    images: [
-      "/images/catalogo/tobogan-inflable-de-bloques.webp",
-      "/images/catalogo/tobogan-inflable-de-bloques-02.webp",
-    ],
     price: "S/ 450",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1045,10 +1015,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestro inflable Lego en Acción es perfecto para niños de 0 a 13 años; tiene zona de obstáculos, túneles, toboganes y más en una estructura de 9 metros de largo. ¡Diversión asegurada!",
     image: "/images/catalogo/lego-en-accion.webp",
-    images: [
-      "/images/catalogo/lego-en-accion.webp",
-      "/images/catalogo/lego-en-accion-02.webp",
-    ],
     price: "S/ 550",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1267,10 +1233,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "El Aquaroller es una divertida atracción inflable en donde niños o adultos giran dentro del rodillo transparente sobre nuestra piscina inflable de 6×6 metros. Sin duda una experiencia refrescante que no olvidarán.",
     image: "/images/catalogo/aquaroller.webp",
-    images: [
-      "/images/catalogo/aquaroller.webp",
-      "/images/catalogo/aquaroller-02.webp",
-    ],
     price: "S/ 700",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1343,10 +1305,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "¡Nuestro cañón de espuma es la solución perfecta! Imagina un mar de espuma suave y esponjosa donde los niños puedan jugar, saltar y reír sin parar. La espuma que produce nuestra máquina es completamente segura para los niños. Ideal para cumpleaños, fiestas temáticas y eventos infantiles.",
     image: "/images/catalogo/canon-de-espuma.webp",
-    images: [
-      "/images/catalogo/canon-de-espuma.webp",
-      "/images/catalogo/canon-de-espuma-02.webp",
-    ],
     price: "S/ 960",
     variantLabel: "Incluye",
     sizeOptions: [
@@ -1400,10 +1358,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Diversión acuática para grandes y pequeños. Nuestra piscina inflable incluye 2 botes a pedal manual (1 bote para adultos y 1 bote para niños). Perfecta para cumpleaños, ferias, festivales y todo tipo de eventos donde quieras sorprender a tus invitados con una experiencia única y refrescante.",
     image: "/images/catalogo/piscina-con-botes.webp",
-    images: [
-      "/images/catalogo/piscina-con-botes.webp",
-      "/images/catalogo/piscina-con-botes-02.webp",
-    ],
     price: "S/ 600",
     variantLabel: "Incluye",
     sizeOptions: [
@@ -1479,10 +1433,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestra Bubble House es una burbuja inflable transparente en donde los invitados (niños y adultos) pueden jugar y divertirse con los globos que están en constante movimiento dentro de ella. ¡A los niños les encanta! Disponible en medidas de 3 metros y 4 metros.",
     image: "/images/catalogo/bubble-house.webp",
-    images: [
-      "/images/catalogo/bubble-house.webp",
-      "/images/catalogo/bubble-house-02.webp",
-    ],
     price: "S/ 400",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1598,11 +1548,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Nuestro hermoso Soft Play está diseñado especialmente para los más pequeños, brindándoles un espacio seguro, colorido y lleno de diversión. Perfecto para estimular la imaginación y la motricidad mientras juegan en un circuito acolchado de 3m × 4m.",
     image: "/images/catalogo/soft-play.webp",
-    images: [
-      "/images/catalogo/soft-play.webp",
-      "/images/catalogo/soft-play-02.webp",
-      "/images/catalogo/soft-play-03.webp",
-    ],
     price: "S/ 450",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1656,10 +1601,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "La opción perfecta para que los niños disfruten de la diversión en un espacio seguro y amplio. Con su tamaño ideal de 3 × 3 metros, es perfecta para cumpleaños, reuniones y todo tipo de eventos infantiles.",
     image: "/images/catalogo/piscina-inflable-de-pelotas.webp",
-    images: [
-      "/images/catalogo/piscina-inflable-de-pelotas.webp",
-      "/images/catalogo/piscina-inflable-de-pelotas-02.webp",
-    ],
     price: "S/ 340",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1713,11 +1654,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "¡Diversión, adrenalina y risas aseguradas! Con nuestras Bumper Balls los niños y adultos pueden correr, chocar y rodar de manera segura dentro de estas pelotas inflables gigantes. Ideales para juegos en grupo, competencias y dinámicas divertidas en cualquier evento.",
     image: "/images/catalogo/bumper-balls.webp",
-    images: [
-      "/images/catalogo/bumper-balls.webp",
-      "/images/catalogo/bumper-balls-02.webp",
-      "/images/catalogo/bumper-balls-03.webp",
-    ],
     price: "S/ 300",
     variantLabel: "Incluye",
     sizeOptions: [
@@ -1847,11 +1783,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "La atracción clásica que nunca puede faltar en una fiesta infantil. Nuestras camas saltarinas ofrecen horas de diversión, risas y movimiento en un espacio seguro y resistente con malla protectora perimetral. Disponibles en distintos tamaños para adaptarse a cada tipo de evento y espacio.",
     image: "/images/catalogo/camas-saltarinas.webp",
-    images: [
-      "/images/catalogo/camas-saltarinas.webp",
-      "/images/catalogo/camas-saltarinas-02.webp",
-      "/images/catalogo/camas-saltarinas-03.webp",
-    ],
     price: "S/ 130",
     variantLabel: "Medida",
     sizeOptions: [
@@ -1964,11 +1895,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
     description:
       "Una experiencia inmersiva que convierte cada celebración en un recuerdo inolvidable. Disponible en versión Cámara 360° Convencional o Cámara 360° Infinita con base de cristal espejado y luces LED de profundidad infinita. Graba videos HD en slow motion listos para compartir al instante con música y marco personalizado.",
     image: "/images/catalogo/plataforma-360.webp",
-    images: [
-      "/images/catalogo/plataforma-360.webp",
-      "/images/catalogo/plataforma-360-02.webp",
-      "/images/catalogo/plataforma-360-03.webp",
-    ],
     price: "S/ 500",
     variantLabel: "Modelo",
     sizeOptions: [

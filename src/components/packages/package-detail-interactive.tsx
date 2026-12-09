@@ -281,20 +281,10 @@ export function PackageDetailInteractive({
                   {galleryImages.map((imgUrl, idx) => (
                     <li
                       key={imgUrl}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Ver vista ${idx + 1} de ${pkg.title}`}
-                      aria-pressed={selectedThumbIdx === idx}
                       className={`thumb-container ${
                         selectedThumbIdx === idx ? "is-active" : ""
                       }`}
                       onClick={() => setSelectedThumbIdx(idx)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault()
-                          setSelectedThumbIdx(idx)
-                        }
-                      }}
                     >
                       <div className="thumb-container__box">
                         <Image
@@ -404,15 +394,7 @@ export function PackageDetailInteractive({
                       role="radio"
                       aria-checked={isActive}
                       className={`size-pill ${isActive ? "is-active" : ""}`}
-                      onClick={() => {
-                        setSelectedSizeIdx(idx)
-                        if (
-                          pkg.slug === "plataforma-360" &&
-                          idx < galleryImages.length
-                        ) {
-                          setSelectedThumbIdx(idx)
-                        }
-                      }}
+                      onClick={() => setSelectedSizeIdx(idx)}
                     >
                       <span className="size-pill__radio">✓</span>
                       <span>{option.label}</span>
