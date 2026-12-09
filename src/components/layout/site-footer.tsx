@@ -86,7 +86,6 @@ export function SiteFooter() {
                     className="hbf-footer__input"
                     name="contact"
                     type="text"
-                    size={1}
                     value={contactValue}
                     onChange={(e) => setContactValue(e.target.value)}
                     placeholder="Ingresa tu correo o WhatsApp..."
