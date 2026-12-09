@@ -75,7 +75,7 @@ const DEFAULT_COLLECTION_BY_CATEGORY: Record<ProductCategorySlug, string> = {
   "castillos-toboganes": "Línea Dreamy Pastel",
   "inflables-acuaticos": "Juegos Acuáticos",
   "juegos-entretenimiento": "Juegos y Entretenimiento",
-  "sesiones-fotos": "Sesiones Fotográficas",
+  "sesiones-fotos": "Estación de Recuerdos",
   "complementos-extras": "Complementos",
 }
 

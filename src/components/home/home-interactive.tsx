@@ -132,10 +132,10 @@ const REVIEW_COLUMNS: { direction: "up" | "down"; items: ReviewItem[] }[] = [
       },
       {
         quote:
-          "La Plataforma 360° y el Domo Overhead hicieron que todos nuestros invitados se llevaran videos espectaculares al instante en su celular.",
+          "La Cámara 360° hizo que todos nuestros invitados se llevaran videos espectaculares al instante en su celular.",
         name: "Mariana Montes",
-        product: "Domo Overhead 360",
-        image: "/images/catalogo/domo-overhead-360.webp",
+        product: "Cámara 360°",
+        image: "/images/catalogo/plataforma-360.webp",
       },
       {
         quote:

@@ -47,7 +47,7 @@ const AREQUIPA_JSON_LD = {
     "@type": "City",
     name: "Arequipa",
   },
-  priceRange: "S/ 3.50 - S/ 1,000",
+  priceRange: "S/ 3.50 - S/ 800",
 };
 
 export default async function ArequipaHomePage() {

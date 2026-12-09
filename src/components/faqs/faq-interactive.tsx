@@ -138,22 +138,24 @@ const FAQ_GROUPS: FaqGroupData[] = [
       {
         id: "exp-2",
         question:
-          "¿Qué incluyen la Cámara 360°, el Domo Overhead 360 y la Estación de Fotos?",
+          "¿Qué incluyen la Cámara 360° Convencional y la Cámara 360° Infinita?",
         answer: (
           <p>
-            Disponibles exclusivamente en nuestra sede de{" "}
-            <strong>Arequipa</strong>, nuestras estaciones fotográficas y de
-            video 360° incluyen{" "}
+            Disponibles exclusivamente en nuestro catálogo de{" "}
+            <strong>Arequipa</strong> (sección <em>Estación de Recuerdos</em>),
+            ambas versiones incluyen{" "}
             <strong>
-              operadores especializados, iluminación LED, alfombrado y accesorios
-              divertidos
+              operadores especializados, videos ilimitados con marco y música
+              personalizada, y accesorios divertidos
             </strong>{" "}
-            (pistola lanza billetes, pistola de burbujas, lentes y cotillón), con
-            envío instantáneo al celular de cada invitado. Contamos con{" "}
-            <strong>Cámara 360° Convencional (S/ 500 por 3 horas)</strong>,{" "}
-            <strong>Cámara 360° Infinita LED (S/ 600 por 3 horas)</strong>,{" "}
-            <strong>Estación de Fotos Impresas (S/ 600 por 3 horas)</strong> y{" "}
-            <strong>Domo Overhead 360 (S/ 1,000 por 5 horas)</strong>.
+            (pistola de billetes, pistola de burbujas y cotillón), con envío
+            instantáneo al celular de los invitados. Contamos con{" "}
+            <strong>Cámara 360° Convencional (S/ 500 por 3 horas)</strong> y{" "}
+            <strong>
+              Cámara 360° Infinita con plataforma LED iluminada (S/ 600 por 3
+              horas)
+            </strong>
+            .
           </p>
         ),
       },

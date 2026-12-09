@@ -33,9 +33,9 @@ export const PRODUCT_CATEGORIES: ProductCategoryInfo[] = [
   },
   {
     slug: "sesiones-fotos",
-    label: "Sesiones de Fotos",
-    shortLabel: "Sesiones de Fotos",
-    note: "Cámara 360°, Domo Overhead 360 y Estación de Fotos",
+    label: "Estación de Recuerdos",
+    shortLabel: "Estación 360°",
+    note: "Cámara 360° Convencional e Infinita LED",
   },
   {
     slug: "complementos-extras",
@@ -274,11 +274,11 @@ const DEFAULT_REVIEW_COLUMNS: PackageReviewItem[][] = [
     },
     {
       quote:
-        "La Plataforma 360° y el Domo Overhead hicieron que todos nuestros invitados se llevaran videos espectaculares al instante en su celular.",
+        "La Cámara 360° hizo que todos nuestros invitados se llevaran videos espectaculares al instante en su celular.",
       name: "Mariana Montes",
       initials: "MM",
-      district: "Domo Overhead 360",
-      image: "/images/catalogo/domo-overhead-360.webp",
+      district: "Cámara 360°",
+      image: "/images/catalogo/plataforma-360.webp",
     },
     {
       quote:
@@ -1939,112 +1939,6 @@ const RAW_PRODUCTS: RawProductSeed[] = [
       },
     ],
   },
-  {
-    slug: "domo-overhead-360",
-    title: "Domo Overhead 360",
-    category: "sesiones-fotos",
-    collectionName: "Diamante Azul Luxury",
-    availableCities: ["arequipa"],
-    subtitle: "Diamante Azul Luxury · Estructura geodésica iluminada con video 360°",
-    description:
-      "Un espacio que envuelve a tus invitados en una experiencia completamente diferente. El Domo Overhead 360 combina una imponente estructura geodésica con barras de iluminación LED y plataforma de video 360° inmersivo. Ideal para bodas, activaciones de marca, 15 años y eventos corporativos exclusivos.",
-    image: "/images/catalogo/domo-overhead-360.webp",
-    price: "S/ 1,000",
-    variantLabel: "Incluye",
-    sizeOptions: [
-      { id: "5h", label: "Domo LED + Videos 360°", price: "S/ 1,000", isDefault: true },
-    ],
-    cardTagsLabel: "Incluye",
-    cardTags: ["Domo LED", "5 hrs"],
-    dimensions: "Domo geodésico iluminado con alfombra VIP y parantes",
-    ages: "Bodas, eventos corporativos, marcas y fiestas exclusivas",
-    duration: "5 horas",
-    mobility: "S/ 30.00",
-    accent: "lavender",
-    isNew: true,
-    isFeatured: true,
-    bullets: [
-      { emoji: "💎", text: "Diseño geodésico moderno envolvente con barras de iluminación LED" },
-      { emoji: "🎬", text: "Videos inmersivos 360° ilimitados en alta definición" },
-      { emoji: "🏛️", text: "Ideal para bodas, activaciones de marca y eventos corporativos" },
-      { emoji: "🟥", text: "Incluye alfombra roja, parantes separadores VIP y accesorios" },
-      { emoji: "⏱️", text: "5 horas de servicio continuo con personal especializado uniformado" },
-    ],
-    includedCards: [
-      {
-        title: "Domo Geodésico LED",
-        description: "Estructura envolvente iluminada con barras LED que destaca en cualquier salón o jardín.",
-        blobColor: "#EAECF7",
-      },
-      {
-        title: "Plataforma y Videos 360°",
-        description: "Captura de videos inmersivos en alta definición con edición y música instantánea.",
-        blobColor: "#E3F3F9",
-      },
-      {
-        title: "Alfombrado VIP y Accesorios",
-        description: "Ingreso con alfombra roja, parantes dorados con cordón y mesa de accesorios.",
-        blobColor: "#FCE9EE",
-      },
-      {
-        title: "Personal Especializado (5h)",
-        description: "Operadores uniformados a cargo del montaje, atención VIP y envío inmediato de videos.",
-        blobColor: "#E8F4FA",
-      },
-    ],
-  },
-  {
-    slug: "estacion-de-fotos",
-    title: "Estación de Fotos",
-    category: "sesiones-fotos",
-    collectionName: "Diamante Azul Luxury",
-    availableCities: ["arequipa"],
-    subtitle: "Diamante Azul Luxury · Cabina fotográfica con iluminación profesional",
-    description:
-      "Una experiencia profesional que captura la esencia y elegancia de cada invitado en alta resolución. Nuestra Estación de Fotos cuenta con cámara profesional, aro de luz LED, fotografías impresas al instante, alfombrado elegante y divertidos accesorios temáticos.",
-    image: "/images/catalogo/estacion-de-fotos.webp",
-    price: "S/ 600",
-    variantLabel: "Incluye",
-    sizeOptions: [
-      { id: "3h", label: "Fotos Impresas y Digitales", price: "S/ 600", isDefault: true },
-    ],
-    cardTagsLabel: "Incluye",
-    cardTags: ["Fotos impresas", "3 hrs"],
-    dimensions: "Tótem fotográfico con alfombrado y delimitación",
-    ages: "Todo tipo de celebraciones, bodas y eventos corporativos",
-    duration: "3 horas",
-    mobility: "S/ 30.00",
-    accent: "blue",
-    bullets: [
-      { emoji: "📸", text: "Cámara Profesional y dispositivo de alta gama para máxima nitidez" },
-      { emoji: "🖨️", text: "Incluye fotografías impresas al instante para tus invitados" },
-      { emoji: "💡", text: "Aro de luz LED profesional para iluminación favorecedora" },
-      { emoji: "🎩", text: "Elegante alfombrado, delimitación y divertidos accesorios temáticos" },
-      { emoji: "🧑‍💼", text: "3 horas de servicio con personal especializado uniformado" },
-    ],
-    includedCards: [
-      {
-        title: "Cámara Pro + Aro de Luz LED",
-        description: "Estación fotográfica equipada con cámara profesional Canon y aro de iluminación LED.",
-        blobColor: "#E3F3F9",
-      },
-      {
-        title: "Fotografías Impresas",
-        description: "Recuerdos impresos en alta resolución entregados durante las 3 horas del evento.",
-        blobColor: "#FCE9EE",
-      },
-      {
-        title: "Alfombrado y Accesorios",
-        description: "Delimitación elegante de la zona de fotos y cotillón temático para poses divertidas.",
-        blobColor: "#EAECF7",
-      },
-      {
-        title: "Personal Especializado",
-        description: "Asistencia permanente durante todo el servicio para guiar a tus invitados.",
-        blobColor: "#E8F4FA",
-      },
-    ],
-  },
 
   // ===========================================================================
   // 5. COMPLEMENTOS Y EXTRAS (3 PRODUCTOS)
@@ -2471,6 +2365,8 @@ const LEGACY_SLUG_ALIASES: Record<string, string> = {
   "mini-arcoiris": "soft-play",
   "inflable-obstaculos": "carrera-de-obstaculos",
   "piscina-con-dos-botes": "piscina-con-botes-flotantes",
+  "domo-overhead-360": "plataforma-360",
+  "estacion-de-fotos": "plataforma-360",
 }
 
 export function isPackageAvailableInCity(

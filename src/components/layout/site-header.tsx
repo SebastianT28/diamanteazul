@@ -13,7 +13,7 @@ import { trackProductClick } from "@/lib/track-click"
 const TICKER_ITEMS = [
   { label: "Castillos Dreamy Pastel y a Color", color: "#5CC2DE" },
   { label: "Inflables Acuáticos y Cañón de Espuma", color: "#9DA5D3" },
-  { label: "Plataforma 360° y Domo Overhead LED", color: "#F4AEBC" },
+  { label: "Bubble House, Camas Saltarinas y Cámara 360°", color: "#F4AEBC" },
   { label: "Montaje, Desinfección y Personal de Apoyo", color: "#5CC2DE" },
   { label: "Reserva Rápida por WhatsApp 948 311 603", color: "#9DA5D3" },
 ]
