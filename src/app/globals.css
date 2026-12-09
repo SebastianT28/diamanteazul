@@ -6243,6 +6243,38 @@ footer.hbf-footer .hbf-footer__inner::after {
   }
 }
 
+footer.hbf-footer .hbf-footer__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 651px) {
+  footer.hbf-footer .hbf-footer__field:focus-within {
+    border-color: var(--da-sky);
+    box-shadow: 0 0 0 3px rgba(92, 194, 222, 0.22);
+  }
+}
+
+@media (max-width: 650px) {
+  footer.hbf-footer .hbf-footer__input:focus-visible {
+    border-color: var(--da-sky);
+    box-shadow: 0 0 0 3px rgba(92, 194, 222, 0.22);
+    outline: none;
+  }
+}
+
+footer.hbf-footer .hbf-footer__submit:focus-visible {
+  outline: 2px solid var(--da-sky-dark);
+  outline-offset: 2px;
+}
+
 /* ==========================================================================
    DESKTOP (>= 992px): DISTRIBUCIÓN EQUILIBRADA EN 2 COLUMNAS (OPCIÓN 1)
    ========================================================================== */
@@ -6355,36 +6387,35 @@ footer.hbf-footer .hbf-footer__inner::after {
     width: 100%;
     min-width: 0;
     margin: 0;
-    padding: 24px;
+    padding: 24px 26px;
     background: #EDF5F9;
     border: 1px solid #D8E8F2;
-    border-radius: 16px;
+    border-radius: 18px;
   }
 
   footer.hbf-footer .hbf-footer__invite {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     padding-left: 16px;
   }
 
   footer.hbf-footer .hbf-footer__mail-heading {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: 38px minmax(0, 1fr);
     column-gap: 12px;
-    row-gap: 4px;
     align-items: center;
     margin: 0;
   }
 
   footer.hbf-footer .hbf-footer__mail-icon {
-    grid-row: 1 / 3;
+    grid-row: 1;
     grid-column: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 0;
     background: transparent;
     color: var(--da-ink);
@@ -6392,27 +6423,15 @@ footer.hbf-footer .hbf-footer__inner::after {
 
   footer.hbf-footer .hbf-footer__mail-icon svg {
     display: block;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     animation: hbf-mail-bounce 3s ease-in-out infinite;
     will-change: transform;
     transform-origin: center center;
   }
 
-  footer.hbf-footer .hbf-footer__eyebrow {
-    grid-row: 1;
-    grid-column: 2;
-    display: block;
-    margin: 0;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--da-sky-dark);
-  }
-
   footer.hbf-footer .hbf-footer__mail-heading h2 {
-    grid-row: 2;
+    grid-row: 1;
     grid-column: 2;
     margin: 0;
     color: var(--da-ink);
@@ -6598,24 +6617,30 @@ footer.hbf-footer .hbf-footer__note a {
   }
 
   footer.hbf-footer .hbf-footer__newsletter {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     width: 100%;
     margin: 0;
     padding: 24px;
     background: #EDF5F9;
     border: 1px solid #D8E8F2;
-    border-radius: 16px;
+    border-radius: 18px;
+  }
+
+  footer.hbf-footer .hbf-footer__invite {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 14px;
   }
 
   footer.hbf-footer .hbf-footer__mail-heading {
     display: grid;
-    grid-template-columns: 54px minmax(0, 1fr);
-    column-gap: 16px;
-    row-gap: 12px;
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 12px;
     align-items: center;
-    margin-bottom: 12px;
+    margin: 0;
   }
 
   footer.hbf-footer .hbf-footer__mail-icon {
@@ -6624,8 +6649,8 @@ footer.hbf-footer .hbf-footer__note a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 54px;
-    height: 54px;
+    width: 38px;
+    height: 38px;
     border-radius: 0;
     background: transparent;
     color: var(--da-ink);
@@ -6634,42 +6659,30 @@ footer.hbf-footer .hbf-footer__note a {
 
   footer.hbf-footer .hbf-footer__mail-icon svg {
     display: block;
-    width: 54px;
-    height: 54px;
+    width: 38px;
+    height: 38px;
     animation: hbf-mail-bounce 3s ease-in-out infinite;
     will-change: transform;
     transform-origin: center center;
   }
 
-  footer.hbf-footer .hbf-footer__eyebrow {
+  footer.hbf-footer .hbf-footer__mail-heading h2 {
     grid-row: 1;
     grid-column: 2;
-    display: block;
-    margin: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--da-ink);
-  }
-
-  footer.hbf-footer .hbf-footer__mail-heading h2 {
-    grid-row: 2;
-    grid-column: 1 / -1;
     margin: 0;
     color: var(--da-ink);
-    font-size: clamp(26px, 2.5vw, 36px);
+    font-size: clamp(21px, 2.5vw, 27px);
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
   }
 
   footer.hbf-footer .hbf-footer__invite p {
     margin: 0;
     max-width: 540px;
     color: var(--da-muted);
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: 14.5px;
+    line-height: 1.55;
   }
 
   footer.hbf-footer .hbf-footer__form {
@@ -6809,17 +6822,39 @@ footer.hbf-footer .hbf-footer__note a {
   }
 
   footer.hbf-footer .hbf-footer__newsletter {
-    padding: 24px 16px;
-    border-radius: 8px;
+    padding: 20px 18px;
+    gap: 14px;
+    border-radius: 18px;
   }
 
-  footer.hbf-footer .hbf-footer__label {
-    text-align: left;
+  footer.hbf-footer .hbf-footer__invite {
+    padding-left: 4px;
+  }
+
+  footer.hbf-footer .hbf-footer__mail-heading {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  footer.hbf-footer .hbf-footer__mail-icon,
+  footer.hbf-footer .hbf-footer__mail-icon svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  footer.hbf-footer .hbf-footer__mail-heading h2 {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  footer.hbf-footer .hbf-footer__invite p {
+    font-size: 14px;
+    line-height: 1.48;
   }
 
   footer.hbf-footer .hbf-footer__field {
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     padding: 0;
     background: transparent;
     border: 0;
