@@ -7638,11 +7638,208 @@ footer.hbf-footer .hbf-footer__note a {
 }
 
 /* ==========================================================================
+   SECTION 7B: NUESTROS ALIADOS — HOME ANTES DEL FOOTER (.hbr-allies)
+   ========================================================================== */
+.hbr-allies {
+  background: var(--da-canvas);
+  color: var(--da-ink);
+  padding: 0.5rem 0 clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.hbr-allies__inner {
+  width: min(100% - 3rem, 85rem);
+  margin: 0 auto;
+}
+
+.hbr-allies__header {
+  text-align: center;
+  max-width: 35rem;
+  margin: 0 auto clamp(1.5rem, 2.8vw, 2.125rem);
+}
+
+.hbr-allies__title {
+  margin: 0 0 0.625rem;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--da-ink);
+  text-wrap: balance;
+}
+
+.hbr-allies__intro {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--da-muted);
+  text-wrap: pretty;
+}
+
+.hbr-allies__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.hbr-allies__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: var(--da-white);
+  border: 0.0625rem solid var(--da-line);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-duration-base) ease,
+    box-shadow var(--transition-duration-base) ease;
+}
+
+.hbr-allies__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.hbr-allies__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.hbr-allies__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hbr-allies__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 62.4375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hbr-allies__card--pink .hbr-allies__icon,
+.hbr-allies__card--pink .hbr-allies__badge {
+  background: var(--da-pink-tint);
+  color: var(--da-pink-dark);
+}
+
+.hbr-allies__card--sky .hbr-allies__icon,
+.hbr-allies__card--sky .hbr-allies__badge {
+  background: var(--da-surface-tint);
+  color: var(--da-sky-dark);
+}
+
+.hbr-allies__card--lavender .hbr-allies__icon,
+.hbr-allies__card--lavender .hbr-allies__badge {
+  background: var(--da-lavender-tint);
+  color: var(--da-lavender-dark);
+}
+
+.hbr-allies__name {
+  margin: 0 0 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--da-ink);
+  text-wrap: balance;
+}
+
+.hbr-allies__desc {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: var(--da-muted);
+  text-wrap: pretty;
+}
+
+.hbr-allies__cta {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6875rem 1.125rem;
+  border-radius: 62.4375rem;
+  background: var(--da-sky);
+  color: var(--primary-foreground);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.9063rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--transition-duration-base) ease,
+    box-shadow var(--transition-duration-base) ease;
+}
+
+.hbr-allies__cta:focus-visible {
+  outline: 0.1875rem solid var(--da-sky-dark);
+  outline-offset: 0.125rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hbr-allies__card:hover {
+    border-color: var(--da-sky);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hbr-allies__cta:hover {
+    background: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@media (max-width: 61.9375rem) {
+  .hbr-allies__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .hbr-allies__card {
+    padding: 1.375rem 1.25rem;
+  }
+}
+
+@media (max-width: 40.625rem) {
+  .hbr-allies {
+    padding: 0.25rem 0 1.375rem;
+  }
+
+  .hbr-allies__inner {
+    width: calc(100% - 1.5rem);
+  }
+
+  .hbr-allies__card {
+    padding: 1.25rem 1.125rem;
+    border-radius: 1.25rem;
+    gap: 1rem;
+  }
+
+  .hbr-allies__cta {
+    min-height: 3.125rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ==========================================================================
    PAGESPEED 100/100 RENDERING & COMPOSITING OPTIMIZATIONS
    ========================================================================== */
 #hbs-everyday,
 .hbr-details,
 .hbr-reviews,
+.hbr-allies,
 .hb-story-cards,
 .hbs-home-mosaic-section,
 .hb-story.hb-contact .hb-contact__layout {
