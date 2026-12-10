@@ -34,6 +34,11 @@ const ALLY_CARD_ACCENT_CLASS = {
   lavender: "hbr-allies__card hbr-allies__card--lavender",
 } as const;
 
+function buildAllyWhatsAppUrl(baseUrl: string, message: string): string {
+  const separator = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${separator}text=${encodeURIComponent(message)}`;
+}
+
 const ALLY_PARTNERS = [
   {
     id: "km-eventos",
@@ -43,7 +48,10 @@ const ALLY_PARTNERS = [
       "Decoración temática personalizada, arcos orgánicos de globos y ambientación integral para fiestas.",
     ctaLabel: "WhatsApp KM Eventos",
     ariaLabel: "Contactar por WhatsApp a KM Eventos (Decoración)",
-    href: "https://wa.me/51997182458?s=p",
+    href: buildAllyWhatsAppUrl(
+      "https://wa.me/51997182458?s=p",
+      "Buen día, los contacto desde la web de Diamante Azul y quisiera información y cotización sobre su servicio de decoración para un evento.",
+    ),
     accent: "pink" as const,
     Icon: Sparkles,
   },
@@ -55,7 +63,10 @@ const ALLY_PARTNERS = [
       "Estaciones y carritos de snacks dulces y salados preparados al instante para tus invitados.",
     ctaLabel: "WhatsApp Carritos Snack",
     ariaLabel: "Contactar por WhatsApp a Carritos Snack",
-    href: "https://wa.me/message/5KMVCPEPNE65J1",
+    href: buildAllyWhatsAppUrl(
+      "https://wa.me/51944774290",
+      "Buen día, los contacto desde la web de Diamante Azul y quisiera información y cotización sobre sus carritos snack para un evento.",
+    ),
     accent: "sky" as const,
     Icon: Store,
   },
@@ -67,7 +78,10 @@ const ALLY_PARTNERS = [
       "Espacio amplio, seguro y acondicionado para cumpleaños infantiles, reuniones familiares y eventos.",
     ctaLabel: "WhatsApp Antisa",
     ariaLabel: "Contactar por WhatsApp a Antisa - Local de Eventos",
-    href: "https://wa.me/51987311691?s=t",
+    href: buildAllyWhatsAppUrl(
+      "https://wa.me/51987311691?s=t",
+      "Buen día, los contacto desde la web de Diamante Azul y quisiera consultar disponibilidad e información de su local para un evento.",
+    ),
     accent: "lavender" as const,
     Icon: Building2,
   },
