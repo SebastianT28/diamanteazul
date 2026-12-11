@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Building2,
+  Coffee,
   MessageCircle,
   Sparkles,
   Store,
@@ -31,6 +32,7 @@ const RIBBON_PHRASES = [
 const ALLY_CARD_ACCENT_CLASS = {
   pink: "hbr-allies__card hbr-allies__card--pink",
   sky: "hbr-allies__card hbr-allies__card--sky",
+  peach: "hbr-allies__card hbr-allies__card--peach",
   lavender: "hbr-allies__card hbr-allies__card--lavender",
 } as const;
 
@@ -69,6 +71,21 @@ const ALLY_PARTNERS = [
     ),
     accent: "sky" as const,
     Icon: Store,
+  },
+  {
+    id: "dolce-amore",
+    category: "Snacks Corporativos",
+    name: "Dolce & Amore",
+    description:
+      "Boxes, bocaditos y estaciones de snacks dulces y salados para eventos corporativos y celebraciones.",
+    ctaLabel: "WhatsApp Dolce & Amore",
+    ariaLabel: "Contactar por WhatsApp a Dolce & Amore (Snacks Corporativos)",
+    href: buildAllyWhatsAppUrl(
+      "https://wa.me/51973498986",
+      "Buen día, los contacto desde la web de Diamante Azul y quisiera información y cotización sobre sus snacks corporativos para un evento.",
+    ),
+    accent: "peach" as const,
+    Icon: Coffee,
   },
   {
     id: "antisa-local",
