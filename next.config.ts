@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   async headers() {
     return [
