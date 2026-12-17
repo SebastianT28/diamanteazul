@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/api/"],
     },
-    sitemap: "https://diamanteazul.pe/sitemap.xml",
+    sitemap: "https://somosdiamanteazul.com/sitemap.xml",
   }
 }
 

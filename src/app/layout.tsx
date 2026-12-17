@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://diamanteazul.pe"),
+  metadataBase: new URL("https://somosdiamanteazul.com"),
   title:
     "Diamante Azul | Alquiler de Juegos Inflables en Lima Moderna y Arequipa",
   description:

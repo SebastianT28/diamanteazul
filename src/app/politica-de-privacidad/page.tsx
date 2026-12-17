@@ -46,7 +46,7 @@ export default function PoliticaDePrivacidadPage() {
             <ul>
               <li>
                 Visitas nuestro sitio web en{" "}
-                <Link href="/">https://www.diamanteazul.pe</Link>, o cualquier
+                <Link href="/">https://somosdiamanteazul.com</Link>, o cualquier
                 página o canal digital nuestro que enlace a esta Política de
                 Privacidad
               </li>

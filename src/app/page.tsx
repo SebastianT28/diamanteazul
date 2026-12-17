@@ -37,7 +37,7 @@ const HOME_JSON_LD = {
   name: "Diamante Azul — Lima",
   description:
     "Alquiler de juegos inflables en tonos pastel y a color, seguros y 100% desinfectados para fiestas infantiles y eventos en Lima Moderna (San Isidro, Miraflores, Santiago de Surco, San Borja, Magdalena del Mar, Surquillo, San Luis y zonas cercanas).",
-  url: "https://diamanteazul.pe",
+  url: "https://somosdiamanteazul.com",
   telephone: "+51948311603",
   email: "Diamanteazulaqp@gmail.com",
   address: {

@@ -34,7 +34,7 @@ const AREQUIPA_JSON_LD = {
   name: "Diamante Azul — Arequipa",
   description:
     "Alquiler de juegos inflables en tonos pastel y a color, seguros y 100% desinfectados para fiestas infantiles y eventos familiares en la ciudad de Arequipa, Arequipa.",
-  url: "https://diamanteazul.pe/arequipa",
+  url: "https://somosdiamanteazul.com/arequipa",
   telephone: "+51948311603",
   email: "Diamanteazulaqp@gmail.com",
   address: {

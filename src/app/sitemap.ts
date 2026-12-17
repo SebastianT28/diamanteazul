@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next"
 import { PACKAGES_DATA } from "@/data/packages"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://diamanteazul.pe"
+  const baseUrl = "https://somosdiamanteazul.com"
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {

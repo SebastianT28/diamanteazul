@@ -57,7 +57,7 @@ export function PackageDetailInteractive({
   const [selectedThumbIdx, setSelectedThumbIdx] = React.useState(0)
   const [selectedSizeIdx, setSelectedSizeIdx] = React.useState(defaultSizeIdx)
   const [lightboxOpen, setLightboxOpen] = React.useState(false)
-  const [siteOrigin, setSiteOrigin] = React.useState("https://diamanteazul.pe")
+  const [siteOrigin, setSiteOrigin] = React.useState("https://somosdiamanteazul.com")
   const [activeSection, setActiveSection] = React.useState<
     "whats-included" | "customer-reviews" | "hbr-product-details"
   >("whats-included")

@@ -31,7 +31,7 @@ export default function TerminosYCondicionesPage() {
               <strong>Empresa</strong>», «<strong>nosotros</strong>», «
               <strong>nos</strong>» o «<strong>nuestro</strong>»), en relación
               con tu acceso y uso del sitio web{" "}
-              <Link href="/">https://www.diamanteazul.pe</Link>, así como de
+              <Link href="/">https://somosdiamanteazul.com</Link>, así como de
               cualquier otro canal digital, formulario web, catálogo móvil o
               atención por WhatsApp relacionado, vinculado o conectado con el
               mismo (colectivamente, el «<strong>Sitio</strong>»), y con la
