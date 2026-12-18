@@ -327,6 +327,10 @@ export function AdminDashboard() {
     [showToast]
   )
 
+  const handleSessionExpired = useCallback(() => {
+    setAuthenticated(false)
+  }, [])
+
   const fetchAlliesCount = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/allies", { cache: "no-store" })
@@ -379,7 +383,7 @@ export function AdminDashboard() {
   }, [fetchSlots, fetchProducts, fetchClicks, fetchAlliesCount])
 
   useEffect(() => {
-    if (!authenticated || resettingClicks) return
+    if (!authenticated || resettingClicks || activeModule !== "analytics") return
     const onFocus = () => {
       fetchClicks(true)
     }
@@ -393,7 +397,7 @@ export function AdminDashboard() {
       window.removeEventListener("focus", onFocus)
       window.clearInterval(interval)
     }
-  }, [authenticated, resettingClicks, fetchClicks])
+  }, [authenticated, resettingClicks, activeModule, fetchClicks])
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -1705,7 +1709,7 @@ export function AdminDashboard() {
           <AdminAlliesModule
             onShowToast={showToast}
             onCountChange={setAlliesCount}
-            onSessionExpired={() => setAuthenticated(false)}
+            onSessionExpired={handleSessionExpired}
             createTrigger={allyCreateTrigger}
           />
         </div>

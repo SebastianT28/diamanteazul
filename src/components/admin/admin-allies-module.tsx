@@ -1,6 +1,14 @@
 "use client"
 
-import React, { FormEvent, useCallback, useEffect, useMemo, useState } from "react"
+import React, {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+import { createPortal } from "react-dom"
 import {
   ArrowDown,
   ArrowUp,
@@ -99,12 +107,19 @@ export function AdminAlliesModule({
   const [formError, setFormError] = useState("")
   const [allyToDelete, setAllyToDelete] = useState<AllyPartner | null>(null)
 
-  const fetchAllies = useCallback(async () => {
-    setLoading(true)
+  const callbacksRef = useRef({
+    onShowToast,
+    onCountChange,
+    onSessionExpired,
+  })
+  callbacksRef.current = { onShowToast, onCountChange, onSessionExpired }
+
+  const fetchAllies = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     try {
       const res = await fetch("/api/admin/allies", { cache: "no-store" })
       if (!res.ok) {
-        if (res.status === 401) onSessionExpired?.()
+        if (res.status === 401) callbacksRef.current.onSessionExpired?.()
         return
       }
       const data = (await res.json()) as {
@@ -118,17 +133,39 @@ export function AdminAlliesModule({
       setDeletedBaseAllies(data.deletedBaseAllies ?? [])
       setCustomIds(data.customIds ?? [])
       setModifiedIds(data.modifiedIds ?? [])
-      onCountChange?.(list.length)
+      callbacksRef.current.onCountChange?.(list.length)
     } catch {
-      onShowToast("err", "No se pudo cargar la lista de aliados.")
+      if (!silent) {
+        callbacksRef.current.onShowToast(
+          "err",
+          "No se pudo cargar la lista de aliados."
+        )
+      }
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
-  }, [onCountChange, onSessionExpired, onShowToast])
+  }, [])
 
   useEffect(() => {
-    fetchAllies()
+    fetchAllies(false)
   }, [fetchAllies])
+
+  useEffect(() => {
+    if (!modalOpen && !allyToDelete) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setModalOpen(false)
+        setAllyToDelete(null)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [modalOpen, allyToDelete])
 
   const openCreateModal = useCallback(() => {
     setFormError("")
@@ -136,8 +173,11 @@ export function AdminAlliesModule({
     setModalOpen(true)
   }, [])
 
+  const prevCreateTriggerRef = useRef(createTrigger)
+
   useEffect(() => {
-    if (createTrigger > 0) {
+    if (createTrigger > prevCreateTriggerRef.current) {
+      prevCreateTriggerRef.current = createTrigger
       openCreateModal()
     }
   }, [createTrigger, openCreateModal])
@@ -193,7 +233,7 @@ export function AdminAlliesModule({
         return
       }
 
-      await fetchAllies()
+      await fetchAllies(true)
       setModalOpen(false)
       onShowToast(
         "ok",
@@ -224,7 +264,7 @@ export function AdminAlliesModule({
         onShowToast("err", "No se pudo eliminar el aliado.")
         return
       }
-      await fetchAllies()
+      await fetchAllies(true)
       onShowToast("ok", `Aliado «${target.name}» retirado del sitio web.`)
     } catch {
       onShowToast("err", "Error de conexión al eliminar el aliado.")
@@ -246,7 +286,7 @@ export function AdminAlliesModule({
         onShowToast("err", "No se pudo restaurar el aliado.")
         return
       }
-      await fetchAllies()
+      await fetchAllies(true)
       onShowToast("ok", `Aliado «${ally.name}» restaurado a su versión base.`)
     } catch {
       onShowToast("err", "Error de conexión al restaurar el aliado.")
@@ -275,13 +315,13 @@ export function AdminAlliesModule({
       })
       if (!res.ok) {
         if (res.status === 401) onSessionExpired?.()
-        await fetchAllies()
+        await fetchAllies(true)
         onShowToast("err", "No se pudo actualizar el orden.")
         return
       }
       onShowToast("ok", "Orden de aliados actualizado en el Home.")
     } catch {
-      await fetchAllies()
+      await fetchAllies(true)
       onShowToast("err", "Error de conexión al reordenar.")
     } finally {
       setBusyId(null)
@@ -339,7 +379,7 @@ export function AdminAlliesModule({
         </div>
       </div>
 
-      {loading ? (
+      {loading && allies.length === 0 ? (
         <div className="da-admin-allies__empty">
           Cargando aliados registrados...
         </div>
@@ -519,286 +559,301 @@ export function AdminAlliesModule({
         </section>
       )}
 
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="da-ally-modal-title"
-          className="da-admin-modal-backdrop"
-          onClick={() => setModalOpen(false)}
-        >
+      {modalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="da-admin-modal"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="da-ally-modal-title"
+            className="da-admin-modal-backdrop"
+            onClick={() => setModalOpen(false)}
           >
-            <div className="da-admin-modal__header">
-              <div>
-                <h3 id="da-ally-modal-title" className="da-admin-modal__title">
-                  {form.isEditing ? "Editar aliado" : "Nuevo aliado"}
-                </h3>
-                <p className="da-admin-modal__subtitle">
-                  Se publicará en la sección Nuestros aliados del Home.
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setModalOpen(false)}
-                aria-label="Cerrar ventana"
-                className="da-admin-icon-btn"
-              >
-                <X size={18} aria-hidden="true" />
-              </Button>
-            </div>
-
-            {formError && (
-              <div role="alert" className="da-admin-alert-err">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="da-admin-modal__form">
-              <div className="da-admin-form-grid">
-                <div className="da-admin-field">
-                  <label htmlFor="ally-name">Nombre del negocio</label>
-                  <input
-                    id="ally-name"
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                    placeholder="Ej: KM Eventos"
-                  />
+            <div
+              className="da-admin-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="da-admin-modal__header">
+                <div>
+                  <h3 id="da-ally-modal-title" className="da-admin-modal__title">
+                    {form.isEditing ? "Editar aliado" : "Nuevo aliado"}
+                  </h3>
+                  <p className="da-admin-modal__subtitle">
+                    Se publicará en la sección Nuestros aliados del Home.
+                  </p>
                 </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Cerrar ventana"
+                  className="da-admin-icon-btn"
+                >
+                  <X size={18} aria-hidden="true" />
+                </Button>
+              </div>
 
-                <div className="da-admin-field">
-                  <label htmlFor="ally-category">Rubro o categoría</label>
-                  <input
-                    id="ally-category"
-                    type="text"
-                    required
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, category: e.target.value }))
-                    }
-                    placeholder="Ej: Decoración, Snacks Corporativos"
-                  />
+              {formError && (
+                <div role="alert" className="da-admin-alert-err">
+                  {formError}
                 </div>
-              </div>
+              )}
 
-              <div className="da-admin-field">
-                <label htmlFor="ally-description">Descripción breve</label>
-                <textarea
-                  id="ally-description"
-                  rows={2}
-                  required
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, description: e.target.value }))
-                  }
-                  placeholder="Resume en 1 o 2 líneas el servicio que ofrece este aliado."
-                />
-              </div>
+              <form onSubmit={handleSave} className="da-admin-modal__form">
+                <div className="da-admin-form-grid">
+                  <div className="da-admin-field">
+                    <label htmlFor="ally-name">Nombre del negocio</label>
+                    <input
+                      id="ally-name"
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, name: e.target.value }))
+                      }
+                      placeholder="Ej: KM Eventos"
+                    />
+                  </div>
 
-              <div className="da-admin-form-grid">
-                <div className="da-admin-field">
-                  <label htmlFor="ally-whatsapp">
-                    Número o enlace de WhatsApp
-                  </label>
-                  <input
-                    id="ally-whatsapp"
-                    type="text"
-                    required
-                    value={form.whatsappInput}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        whatsappInput: e.target.value,
-                      }))
-                    }
-                    placeholder="Ej: 997 182 458 o https://wa.me/51997182458"
-                  />
-                  <span className="da-admin-field__hint">
-                    Acepta número peruano de 9 dígitos o enlace wa.me.
-                  </span>
-                </div>
-
-                <div className="da-admin-field">
-                  <label htmlFor="ally-cta-label">
-                    Texto del botón (opcional)
-                  </label>
-                  <input
-                    id="ally-cta-label"
-                    type="text"
-                    value={form.ctaLabel}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, ctaLabel: e.target.value }))
-                    }
-                    placeholder={
-                      form.name.trim()
-                        ? `WhatsApp ${form.name.trim()}`
-                        : "Ej: WhatsApp KM Eventos"
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="da-admin-field">
-                <label htmlFor="ally-wa-message">
-                  Mensaje predeterminado de WhatsApp
-                </label>
-                <textarea
-                  id="ally-wa-message"
-                  rows={2}
-                  value={form.whatsappMessage}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      whatsappMessage: e.target.value,
-                    }))
-                  }
-                  placeholder="Buen día, los contacto desde la web de Diamante Azul..."
-                />
-              </div>
-
-              <div className="da-admin-form-grid">
-                <div className="da-admin-field">
-                  <span className="da-admin-field__label">Color pastel</span>
-                  <div className="da-admin-swatches">
-                    {ALLY_ACCENT_OPTIONS.map((opt) => (
-                      <Button
-                        key={opt.value}
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setForm((prev) => ({ ...prev, accent: opt.value }))
-                        }
-                        aria-pressed={form.accent === opt.value}
-                        className={`${ALLY_SWATCH_CLASS[opt.value]}${
-                          form.accent === opt.value
-                            ? " da-admin-swatch--active"
-                            : ""
-                        }`}
-                      >
-                        {opt.label}
-                      </Button>
-                    ))}
+                  <div className="da-admin-field">
+                    <label htmlFor="ally-category">Rubro o categoría</label>
+                    <input
+                      id="ally-category"
+                      type="text"
+                      required
+                      value={form.category}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          category: e.target.value,
+                        }))
+                      }
+                      placeholder="Ej: Decoración, Snacks Corporativos"
+                    />
                   </div>
                 </div>
 
                 <div className="da-admin-field">
-                  <label htmlFor="ally-icon">Ícono del rubro</label>
-                  <select
-                    id="ally-icon"
-                    value={form.icon}
+                  <label htmlFor="ally-description">Descripción breve</label>
+                  <textarea
+                    id="ally-description"
+                    rows={2}
+                    required
+                    value={form.description}
                     onChange={(e) =>
                       setForm((prev) => ({
                         ...prev,
-                        icon: e.target.value as AllyIconName,
+                        description: e.target.value,
                       }))
                     }
+                    placeholder="Resume en 1 o 2 líneas el servicio que ofrece este aliado."
+                  />
+                </div>
+
+                <div className="da-admin-form-grid">
+                  <div className="da-admin-field">
+                    <label htmlFor="ally-whatsapp">
+                      Número o enlace de WhatsApp
+                    </label>
+                    <input
+                      id="ally-whatsapp"
+                      type="text"
+                      required
+                      value={form.whatsappInput}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          whatsappInput: e.target.value,
+                        }))
+                      }
+                      placeholder="Ej: 997 182 458 o https://wa.me/51997182458"
+                    />
+                    <span className="da-admin-field__hint">
+                      Acepta número peruano de 9 dígitos o enlace wa.me.
+                    </span>
+                  </div>
+
+                  <div className="da-admin-field">
+                    <label htmlFor="ally-cta-label">
+                      Texto del botón (opcional)
+                    </label>
+                    <input
+                      id="ally-cta-label"
+                      type="text"
+                      value={form.ctaLabel}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          ctaLabel: e.target.value,
+                        }))
+                      }
+                      placeholder={
+                        form.name.trim()
+                          ? `WhatsApp ${form.name.trim()}`
+                          : "Ej: WhatsApp KM Eventos"
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="da-admin-field">
+                  <label htmlFor="ally-wa-message">
+                    Mensaje predeterminado de WhatsApp
+                  </label>
+                  <textarea
+                    id="ally-wa-message"
+                    rows={2}
+                    value={form.whatsappMessage}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        whatsappMessage: e.target.value,
+                      }))
+                    }
+                    placeholder="Buen día, los contacto desde la web de Diamante Azul..."
+                  />
+                </div>
+
+                <div className="da-admin-form-grid">
+                  <div className="da-admin-field">
+                    <span className="da-admin-field__label">Color pastel</span>
+                    <div className="da-admin-swatches">
+                      {ALLY_ACCENT_OPTIONS.map((opt) => (
+                        <Button
+                          key={opt.value}
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setForm((prev) => ({ ...prev, accent: opt.value }))
+                          }
+                          aria-pressed={form.accent === opt.value}
+                          className={`${ALLY_SWATCH_CLASS[opt.value]}${
+                            form.accent === opt.value
+                              ? " da-admin-swatch--active"
+                              : ""
+                          }`}
+                        >
+                          {opt.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="da-admin-field">
+                    <label htmlFor="ally-icon">Ícono del rubro</label>
+                    <select
+                      id="ally-icon"
+                      value={form.icon}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          icon: e.target.value as AllyIconName,
+                        }))
+                      }
+                    >
+                      {ALLY_ICON_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className={ALLY_PREVIEW_CLASS[form.accent]}>
+                  <div className="da-admin-ally-card__head">
+                    <span className="da-admin-ally-card__icon">
+                      <AllyIcon name={form.icon} size={19} />
+                    </span>
+                    <span className="da-admin-ally-card__category">
+                      {form.category.trim() || "Rubro"}
+                    </span>
+                  </div>
+                  <p className="da-admin-ally-preview__name">
+                    {form.name.trim() || "Nombre del aliado"}
+                  </p>
+                  <p className="da-admin-ally-preview__desc">
+                    {form.description.trim() ||
+                      "Vista previa de la tarjeta en la página Home."}
+                  </p>
+                  <span className="da-admin-ally-preview__cta">
+                    <MessageCircle size={15} aria-hidden="true" />
+                    <span>{previewCtaLabel}</span>
+                  </span>
+                </div>
+
+                <div className="da-admin-modal__footer">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setModalOpen(false)}
+                    className="da-admin-secondary-btn"
                   >
-                    {ALLY_ICON_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={saving}
+                    className="da-admin-allies__primary-btn"
+                  >
+                    {saving
+                      ? "Guardando..."
+                      : form.isEditing
+                        ? "Guardar cambios"
+                        : "Publicar aliado"}
+                  </Button>
                 </div>
-              </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
 
-              <div className={ALLY_PREVIEW_CLASS[form.accent]}>
-                <div className="da-admin-ally-card__head">
-                  <span className="da-admin-ally-card__icon">
-                    <AllyIcon name={form.icon} size={19} />
-                  </span>
-                  <span className="da-admin-ally-card__category">
-                    {form.category.trim() || "Rubro"}
-                  </span>
-                </div>
-                <p className="da-admin-ally-preview__name">
-                  {form.name.trim() || "Nombre del aliado"}
-                </p>
-                <p className="da-admin-ally-preview__desc">
-                  {form.description.trim() ||
-                    "Vista previa de la tarjeta en la página Home."}
-                </p>
-                <span className="da-admin-ally-preview__cta">
-                  <MessageCircle size={15} aria-hidden="true" />
-                  <span>{previewCtaLabel}</span>
-                </span>
-              </div>
-
+      {allyToDelete &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="da-ally-delete-title"
+            className="da-admin-modal-backdrop"
+            onClick={() => setAllyToDelete(null)}
+          >
+            <div
+              className="da-admin-modal da-admin-modal--narrow"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 id="da-ally-delete-title" className="da-admin-modal__title">
+                ¿Eliminar a {allyToDelete.name}?
+              </h3>
+              <p className="da-admin-modal__subtitle">
+                Dejará de aparecer en la sección Nuestros aliados del sitio web.
+              </p>
               <div className="da-admin-modal__footer">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => setAllyToDelete(null)}
                   className="da-admin-secondary-btn"
                 >
                   Cancelar
                 </Button>
                 <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={saving}
-                  className="da-admin-allies__primary-btn"
+                  type="button"
+                  variant="pink"
+                  onClick={handleConfirmDelete}
+                  className="da-admin-danger-solid-btn"
                 >
-                  {saving
-                    ? "Guardando..."
-                    : form.isEditing
-                      ? "Guardar cambios"
-                      : "Publicar aliado"}
+                  Sí, eliminar aliado
                 </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {allyToDelete && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="da-ally-delete-title"
-          className="da-admin-modal-backdrop"
-          onClick={() => setAllyToDelete(null)}
-        >
-          <div
-            className="da-admin-modal da-admin-modal--narrow"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 id="da-ally-delete-title" className="da-admin-modal__title">
-              ¿Eliminar a {allyToDelete.name}?
-            </h3>
-            <p className="da-admin-modal__subtitle">
-              Dejará de aparecer en la sección Nuestros aliados del sitio web.
-            </p>
-            <div className="da-admin-modal__footer">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setAllyToDelete(null)}
-                className="da-admin-secondary-btn"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant="pink"
-                onClick={handleConfirmDelete}
-                className="da-admin-danger-solid-btn"
-              >
-                Sí, eliminar aliado
-              </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   )
 }
