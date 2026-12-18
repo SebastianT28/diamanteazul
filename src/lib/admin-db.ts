@@ -17,6 +17,15 @@ import {
   type PackageCityOverride,
   type ProductCategorySlug,
 } from "@/data/packages"
+import {
+  DEFAULT_ALLY_PARTNERS,
+  buildAllySlug,
+  normalizeAllyWhatsAppBase,
+  type AdminAllyFormInput,
+  type AllyAccent,
+  type AllyIconName,
+  type AllyPartner,
+} from "@/data/allies"
 
 export interface StoredAdminUser {
   username: string
@@ -35,6 +44,14 @@ export interface ProductChangeRecord {
   slug: string
   action: "upsert" | "delete"
   product?: InflatablePackage
+  updatedAt: number
+}
+
+export interface AllyChangeRecord {
+  id: string
+  action: "upsert" | "delete"
+  ally?: AllyPartner
+  sortOrder?: number
   updatedAt: number
 }
 
@@ -74,6 +91,8 @@ interface LocalStoreFile {
   imageRestoredAt?: Record<string, number>
   productChanges?: Record<string, ProductChangeRecord>
   productRestoredAt?: Record<string, number>
+  allyChanges?: Record<string, AllyChangeRecord>
+  allyRestoredAt?: Record<string, number>
   productClicks?: Record<string, ProductClickStats>
   clicksResetAt?: number
   slugResetAt?: Record<string, number>
@@ -202,6 +221,16 @@ async function ensureMySqlSchema(): Promise<boolean> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `)
 
+    await db.execute(`
+      CREATE TABLE IF NOT EXISTS site_allies (
+        id VARCHAR(140) PRIMARY KEY,
+        action VARCHAR(20) NOT NULL DEFAULT 'upsert',
+        ally_json LONGTEXT NULL,
+        sort_order INT NOT NULL DEFAULT 0,
+        updated_at BIGINT NOT NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `)
+
     const [rows] = await db.execute<mysql.RowDataPacket[]>(
       "SELECT COUNT(*) AS cnt FROM admin_users"
     )
@@ -232,6 +261,8 @@ function createDefaultStore(): LocalStoreFile {
     imageRestoredAt: {},
     productChanges: {},
     productRestoredAt: {},
+    allyChanges: {},
+    allyRestoredAt: {},
     productClicks: {},
     clicksResetAt: 0,
     slugResetAt: {},
@@ -360,6 +391,33 @@ function mergeAdminState(
     }
   }
 
+  // 3b. Merge allyRestoredAt & allyChanges
+  const allyRestoredAt: Record<string, number> = {
+    ...(base.allyRestoredAt ?? {}),
+  }
+  for (const [id, ts] of Object.entries(incoming.allyRestoredAt ?? {})) {
+    allyRestoredAt[id] = Math.max(allyRestoredAt[id] ?? 0, Number(ts) || 0)
+  }
+
+  const allyChanges: Record<string, AllyChangeRecord> = {}
+  const allAllyIds = new Set([
+    ...Object.keys(base.allyChanges ?? {}),
+    ...Object.keys(incoming.allyChanges ?? {}),
+  ])
+  for (const id of allAllyIds) {
+    const bCh = base.allyChanges?.[id]
+    const iCh = incoming.allyChanges?.[id]
+    const best =
+      bCh && iCh
+        ? iCh.updatedAt >= bCh.updatedAt
+          ? iCh
+          : bCh
+        : iCh ?? bCh
+    if (best && best.updatedAt > (allyRestoredAt[id] ?? 0)) {
+      allyChanges[id] = best
+    }
+  }
+
   // 4. Merge clicks & resets
   const clicksResetAt = Math.max(
     base.clicksResetAt ?? 0,
@@ -413,6 +471,8 @@ function mergeAdminState(
     imageRestoredAt,
     productChanges,
     productRestoredAt,
+    allyChanges,
+    allyRestoredAt,
     productClicks,
     clicksResetAt,
     slugResetAt,
@@ -1547,4 +1607,341 @@ export async function resetProductClicks(slug?: string): Promise<void> {
       }
     }
   })
+}
+
+/* ============================================================================
+   GESTIÓN DE ALIADOS (NUESTROS ALIADOS — MYSQL + RESPALDO LOCAL)
+   ============================================================================ */
+
+const VALID_ALLY_ACCENTS = new Set<AllyAccent>([
+  "pink",
+  "sky",
+  "peach",
+  "lavender",
+])
+const VALID_ALLY_ICONS = new Set<AllyIconName>([
+  "sparkles",
+  "store",
+  "coffee",
+  "building",
+  "gift",
+  "utensils",
+  "camera",
+  "music",
+  "cake",
+  "heart",
+])
+
+export async function getAllyChangesMap(): Promise<
+  Record<string, AllyChangeRecord>
+> {
+  if (await ensureMySqlSchema()) {
+    try {
+      const db = getPool()
+      const [rows] = await db.execute<mysql.RowDataPacket[]>(
+        "SELECT id, action, ally_json, sort_order, updated_at FROM site_allies"
+      )
+      const map: Record<string, AllyChangeRecord> = {}
+      for (const r of rows) {
+        const id = String(r.id)
+        const action =
+          String(r.action) === "delete" ? "delete" : ("upsert" as const)
+        let ally: AllyPartner | undefined
+        if (r.ally_json) {
+          try {
+            ally = JSON.parse(String(r.ally_json)) as AllyPartner
+          } catch {
+            ally = undefined
+          }
+        }
+        const sortOrder = Number(r.sort_order ?? ally?.sortOrder ?? 0)
+        if (ally) {
+          ally = { ...ally, sortOrder }
+        }
+        map[id] = {
+          id,
+          action,
+          ally,
+          sortOrder,
+          updatedAt: Number(r.updated_at || Date.now()),
+        }
+      }
+      return map
+    } catch (err) {
+      console.error("[admin-db] Error reading site_allies from MySQL:", err)
+    }
+  }
+
+  const local = await readLocalStore()
+  return local.allyChanges ?? {}
+}
+
+export async function getEffectiveAllies(): Promise<{
+  allies: AllyPartner[]
+  deletedIds: string[]
+  customIds: string[]
+  modifiedIds: string[]
+}> {
+  const changes = await getAllyChangesMap()
+  const baseIds = new Set(DEFAULT_ALLY_PARTNERS.map((a) => a.id))
+  const deletedIds: string[] = []
+  const customIds: string[] = []
+  const modifiedIds: string[] = []
+
+  const effective: AllyPartner[] = []
+
+  for (const base of DEFAULT_ALLY_PARTNERS) {
+    const ch = changes[base.id]
+    if (!ch) {
+      effective.push(base)
+      continue
+    }
+    if (ch.action === "delete") {
+      deletedIds.push(base.id)
+      continue
+    }
+    if (ch.ally) {
+      modifiedIds.push(base.id)
+      effective.push({
+        ...ch.ally,
+        id: base.id,
+        sortOrder: ch.sortOrder ?? ch.ally.sortOrder ?? base.sortOrder,
+      })
+    } else {
+      effective.push(base)
+    }
+  }
+
+  for (const ch of Object.values(changes)) {
+    if (baseIds.has(ch.id)) continue
+    if (ch.action === "upsert" && ch.ally) {
+      customIds.push(ch.id)
+      effective.push({
+        ...ch.ally,
+        id: ch.id,
+        sortOrder: ch.sortOrder ?? ch.ally.sortOrder ?? effective.length,
+      })
+    }
+  }
+
+  effective.sort((a, b) => {
+    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder
+    return (a.updatedAt ?? 0) - (b.updatedAt ?? 0)
+  })
+
+  return { allies: effective, deletedIds, customIds, modifiedIds }
+}
+
+export async function saveAllyPartner(
+  input: AdminAllyFormInput
+): Promise<AllyPartner> {
+  const now = Date.now()
+  const { allies: currentAllies } = await getEffectiveAllies()
+
+  const trimmedId = (input.id ?? "").trim()
+  const existing = trimmedId
+    ? currentAllies.find((a) => a.id === trimmedId)
+    : undefined
+
+  let finalId = trimmedId
+  if (!finalId) {
+    const baseSlug = buildAllySlug(input.name)
+    const taken = new Set([
+      ...DEFAULT_ALLY_PARTNERS.map((a) => a.id),
+      ...currentAllies.map((a) => a.id),
+    ])
+    finalId = taken.has(baseSlug)
+      ? `${baseSlug}-${String(now).slice(-4)}`
+      : baseSlug
+  }
+
+  const maxSortOrder = currentAllies.reduce(
+    (max, item) => Math.max(max, item.sortOrder),
+    -1
+  )
+  const sortOrder =
+    typeof input.sortOrder === "number" && Number.isFinite(input.sortOrder)
+      ? input.sortOrder
+      : existing
+        ? existing.sortOrder
+        : maxSortOrder + 1
+
+  const accent: AllyAccent = VALID_ALLY_ACCENTS.has(input.accent)
+    ? input.accent
+    : "sky"
+  const icon: AllyIconName = VALID_ALLY_ICONS.has(input.icon)
+    ? input.icon
+    : "sparkles"
+
+  const cleanName = input.name.trim()
+  const cleanCategory = input.category.trim()
+  const cleanDescription = input.description.trim()
+  const cleanCtaLabel = (input.ctaLabel ?? "").trim() || `WhatsApp ${cleanName}`
+  const cleanWhatsappInput = normalizeAllyWhatsAppBase(input.whatsappInput)
+  const cleanWhatsappMessage = input.whatsappMessage.trim()
+
+  const saved: AllyPartner = {
+    id: finalId,
+    category: cleanCategory,
+    name: cleanName,
+    description: cleanDescription,
+    ctaLabel: cleanCtaLabel,
+    whatsappInput: cleanWhatsappInput,
+    whatsappMessage: cleanWhatsappMessage,
+    accent,
+    icon,
+    sortOrder,
+    updatedAt: now,
+  }
+
+  const local = await readLocalStore()
+  local.allyChanges = local.allyChanges ?? {}
+  local.allyChanges[finalId] = {
+    id: finalId,
+    action: "upsert",
+    ally: saved,
+    sortOrder,
+    updatedAt: now,
+  }
+  await writeLocalStore(local)
+
+  if (await ensureMySqlSchema()) {
+    try {
+      const db = getPool()
+      await db.execute(
+        `INSERT INTO site_allies (id, action, ally_json, sort_order, updated_at)
+         VALUES (?, 'upsert', ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           action = 'upsert',
+           ally_json = VALUES(ally_json),
+           sort_order = VALUES(sort_order),
+           updated_at = VALUES(updated_at)`,
+        [finalId, JSON.stringify(saved), sortOrder, now]
+      )
+    } catch (err) {
+      console.error("[admin-db] Error saving site_allies in MySQL:", err)
+      throw new Error("No se pudo guardar el aliado en la base de datos MySQL.")
+    }
+  }
+
+  return saved
+}
+
+export async function deleteAllyPartner(id: string): Promise<void> {
+  const cleanId = id.trim()
+  if (!cleanId) return
+  const now = Date.now()
+  const isBase = DEFAULT_ALLY_PARTNERS.some((a) => a.id === cleanId)
+
+  const local = await readLocalStore()
+  local.allyChanges = local.allyChanges ?? {}
+  if (isBase) {
+    local.allyChanges[cleanId] = {
+      id: cleanId,
+      action: "delete",
+      updatedAt: now,
+    }
+  } else {
+    delete local.allyChanges[cleanId]
+  }
+  await writeLocalStore(local)
+
+  if (await ensureMySqlSchema()) {
+    try {
+      const db = getPool()
+      if (isBase) {
+        await db.execute(
+          `INSERT INTO site_allies (id, action, ally_json, sort_order, updated_at)
+           VALUES (?, 'delete', NULL, 0, ?)
+           ON DUPLICATE KEY UPDATE
+             action = 'delete',
+             ally_json = NULL,
+             updated_at = VALUES(updated_at)`,
+          [cleanId, now]
+        )
+      } else {
+        await db.execute("DELETE FROM site_allies WHERE id = ?", [cleanId])
+      }
+    } catch (err) {
+      console.error("[admin-db] Error deleting site_allies in MySQL:", err)
+      throw new Error("No se pudo eliminar el aliado en la base de datos MySQL.")
+    }
+  }
+}
+
+export async function restoreBaseAllyPartner(id: string): Promise<void> {
+  const cleanId = id.trim()
+  if (!cleanId) return
+  const now = Date.now()
+
+  const local = await readLocalStore()
+  if (local.allyChanges) {
+    delete local.allyChanges[cleanId]
+  }
+  local.allyRestoredAt = local.allyRestoredAt ?? {}
+  local.allyRestoredAt[cleanId] = now
+  await writeLocalStore(local)
+
+  if (await ensureMySqlSchema()) {
+    try {
+      const db = getPool()
+      await db.execute("DELETE FROM site_allies WHERE id = ?", [cleanId])
+    } catch (err) {
+      console.error("[admin-db] Error restoring site_allies in MySQL:", err)
+      throw new Error("No se pudo restaurar el aliado en la base de datos MySQL.")
+    }
+  }
+}
+
+export async function reorderAllyPartners(orderedIds: string[]): Promise<void> {
+  const { allies } = await getEffectiveAllies()
+  const byId = new Map(allies.map((a) => [a.id, a]))
+  const finalList: AllyPartner[] = []
+
+  for (const id of orderedIds) {
+    const found = byId.get(id)
+    if (found) {
+      finalList.push(found)
+      byId.delete(id)
+    }
+  }
+  for (const remaining of byId.values()) {
+    finalList.push(remaining)
+  }
+
+  const now = Date.now()
+  const local = await readLocalStore()
+  local.allyChanges = local.allyChanges ?? {}
+
+  const mysqlReady = await ensureMySqlSchema()
+  const db = mysqlReady ? getPool() : null
+
+  for (let idx = 0; idx < finalList.length; idx += 1) {
+    const updated: AllyPartner = {
+      ...finalList[idx],
+      sortOrder: idx,
+      updatedAt: now,
+    }
+    local.allyChanges[updated.id] = {
+      id: updated.id,
+      action: "upsert",
+      ally: updated,
+      sortOrder: idx,
+      updatedAt: now,
+    }
+    if (db) {
+      await db.execute(
+        `INSERT INTO site_allies (id, action, ally_json, sort_order, updated_at)
+         VALUES (?, 'upsert', ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           action = 'upsert',
+           ally_json = VALUES(ally_json),
+           sort_order = VALUES(sort_order),
+           updated_at = VALUES(updated_at)`,
+        [updated.id, JSON.stringify(updated), idx, now]
+      )
+    }
+  }
+
+  await writeLocalStore(local)
 }

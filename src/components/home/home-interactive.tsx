@@ -3,20 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Building2,
-  Coffee,
-  MessageCircle,
-  Sparkles,
-  Store,
-} from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
 import {
   PRODUCT_CATEGORIES,
   getCategoriesForCity,
   getPackagesForCity,
   type ProductCategorySlug,
 } from "@/data/packages";
+import {
+  DEFAULT_ALLY_PARTNERS,
+  buildAllyWhatsAppHref,
+  type AllyPartner,
+} from "@/data/allies";
+import { AllyIcon } from "@/components/allies/ally-icon";
 import { CITY_CONFIG, useCity, type CitySlug } from "@/lib/city-context";
 import { trackProductClick } from "@/lib/track-click";
 
@@ -36,73 +35,12 @@ const ALLY_CARD_ACCENT_CLASS = {
   lavender: "hbr-allies__card hbr-allies__card--lavender",
 } as const;
 
-function buildAllyWhatsAppUrl(baseUrl: string, message: string): string {
-  const separator = baseUrl.includes("?") ? "&" : "?";
-  return `${baseUrl}${separator}text=${encodeURIComponent(message)}`;
+function getAllyGridClass(count: number): string {
+  if (count <= 1) return "hbr-allies__grid hbr-allies__grid--1";
+  if (count === 2) return "hbr-allies__grid hbr-allies__grid--2";
+  if (count === 3) return "hbr-allies__grid hbr-allies__grid--3";
+  return "hbr-allies__grid hbr-allies__grid--4";
 }
-
-const ALLY_PARTNERS = [
-  {
-    id: "km-eventos",
-    category: "Decoración",
-    name: "KM Eventos",
-    description:
-      "Decoración temática personalizada, arcos orgánicos de globos y ambientación integral para fiestas.",
-    ctaLabel: "WhatsApp KM Eventos",
-    ariaLabel: "Contactar por WhatsApp a KM Eventos (Decoración)",
-    href: buildAllyWhatsAppUrl(
-      "https://wa.me/51997182458?s=p",
-      "Buen día, los contacto desde la web de Diamante Azul y quisiera información y cotización sobre su servicio de decoración para un evento.",
-    ),
-    accent: "pink" as const,
-    Icon: Sparkles,
-  },
-  {
-    id: "carritos-snack",
-    category: "Snacks y Catering",
-    name: "Carritos Snack",
-    description:
-      "Estaciones y carritos de snacks dulces y salados preparados al instante para tus invitados.",
-    ctaLabel: "WhatsApp Carritos Snack",
-    ariaLabel: "Contactar por WhatsApp a Carritos Snack",
-    href: buildAllyWhatsAppUrl(
-      "https://wa.me/51944774290",
-      "Buen día, los contacto desde la web de Diamante Azul y quisiera información y cotización sobre sus carritos snack para un evento.",
-    ),
-    accent: "sky" as const,
-    Icon: Store,
-  },
-  {
-    id: "dolce-amore",
-    category: "Snacks Corporativos",
-    name: "Dolce & Amore",
-    description:
-      "Boxes, bocaditos y estaciones de snacks dulces y salados para eventos corporativos y celebraciones.",
-    ctaLabel: "WhatsApp Dolce & Amore",
-    ariaLabel: "Contactar por WhatsApp a Dolce & Amore (Snacks Corporativos)",
-    href: buildAllyWhatsAppUrl(
-      "https://wa.me/51973498986",
-      "Buen día, los contacto desde la web de Diamante Azul y quisiera información y cotización sobre sus snacks corporativos para un evento.",
-    ),
-    accent: "peach" as const,
-    Icon: Coffee,
-  },
-  {
-    id: "antisa-local",
-    category: "Local de Eventos",
-    name: "Antisa - Local de Eventos",
-    description:
-      "Espacio amplio, seguro y acondicionado para cumpleaños infantiles, reuniones familiares y eventos.",
-    ctaLabel: "WhatsApp Antisa",
-    ariaLabel: "Contactar por WhatsApp a Antisa - Local de Eventos",
-    href: buildAllyWhatsAppUrl(
-      "https://wa.me/51987311691?s=t",
-      "Buen día, los contacto desde la web de Diamante Azul y quisiera consultar disponibilidad e información de su local para un evento.",
-    ),
-    accent: "lavender" as const,
-    Icon: Building2,
-  },
-];
 
 const STORY_MOMENTS = [
   {
@@ -346,9 +284,24 @@ export function HomeInteractive({
 } = {}) {
   const { city, switchCity, allCatalogProducts } = useCity();
   const [clientMounted, setClientMounted] = useState(false);
+  const [allies, setAllies] = useState<AllyPartner[]>(DEFAULT_ALLY_PARTNERS);
 
   useEffect(() => {
     setClientMounted(true);
+    let active = true;
+    fetch("/api/allies", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { allies?: AllyPartner[] } | null) => {
+        if (active && data && Array.isArray(data.allies)) {
+          setAllies(data.allies);
+        }
+      })
+      .catch(() => {
+        // Keep default allies silently
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const effectiveCity: CitySlug = clientMounted ? city : (initialCity ?? city);
@@ -953,58 +906,73 @@ export function HomeInteractive({
       {/* ========================================================================
           8. NUESTROS ALIADOS (.hbr-allies — ANTES DEL FOOTER EN HOME)
           ======================================================================== */}
-      <section
-        className="hbr-allies"
-        id="nuestros-aliados"
-        aria-labelledby="hbr-allies-heading"
-      >
-        <div className="hbr-allies__inner">
-          <div className="hbr-allies__header">
-            <h2 className="hbr-allies__title" id="hbr-allies-heading">
-              Nuestros aliados
-            </h2>
-            <p className="hbr-allies__intro">
-              Empresas recomendadas de confianza para completar cada detalle de
-              tu fiesta o evento.
-            </p>
-          </div>
+      {allies.length > 0 && (
+        <section
+          className="hbr-allies"
+          id="nuestros-aliados"
+          aria-labelledby="hbr-allies-heading"
+        >
+          <div className="hbr-allies__inner">
+            <div className="hbr-allies__header">
+              <h2 className="hbr-allies__title" id="hbr-allies-heading">
+                Nuestros aliados
+              </h2>
+              <p className="hbr-allies__intro">
+                Empresas recomendadas de confianza para completar cada detalle
+                de tu fiesta o evento.
+              </p>
+            </div>
 
-          <div className="hbr-allies__grid">
-            {ALLY_PARTNERS.map((ally) => {
-              const IconComponent = ally.Icon;
-              return (
-                <article
-                  key={ally.id}
-                  className={ALLY_CARD_ACCENT_CLASS[ally.accent]}
-                >
-                  <div className="hbr-allies__body">
-                    <div className="hbr-allies__top">
-                      <span className="hbr-allies__icon" aria-hidden="true">
-                        <IconComponent size={21} strokeWidth={1.85} />
-                      </span>
-                      <span className="hbr-allies__badge">{ally.category}</span>
-                    </div>
-                    <h3 className="hbr-allies__name">{ally.name}</h3>
-                    <p className="hbr-allies__desc">{ally.description}</p>
-                  </div>
-
-                  <a
-                    href={ally.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={ally.ariaLabel}
-                    className="hbr-allies__cta"
+            <div className={getAllyGridClass(allies.length)}>
+              {allies.map((ally) => {
+                const href = buildAllyWhatsAppHref(
+                  ally.whatsappInput,
+                  ally.whatsappMessage,
+                );
+                return (
+                  <article
+                    key={ally.id}
+                    className={ALLY_CARD_ACCENT_CLASS[ally.accent]}
                   >
-                    <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
-                    <span>{ally.ctaLabel}</span>
-                    <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
-                  </a>
-                </article>
-              );
-            })}
+                    <div className="hbr-allies__body">
+                      <div className="hbr-allies__top">
+                        <span className="hbr-allies__icon" aria-hidden="true">
+                          <AllyIcon name={ally.icon} size={21} strokeWidth={1.85} />
+                        </span>
+                        <span className="hbr-allies__badge">
+                          {ally.category}
+                        </span>
+                      </div>
+                      <h3 className="hbr-allies__name">{ally.name}</h3>
+                      <p className="hbr-allies__desc">{ally.description}</p>
+                    </div>
+
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Contactar por WhatsApp a ${ally.name} (${ally.category})`}
+                      className="hbr-allies__cta"
+                    >
+                      <MessageCircle
+                        size={17}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                      <span>{ally.ctaLabel}</span>
+                      <ArrowUpRight
+                        size={16}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </main>
   );
 }

@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS `product_clicks` (
   `last_clicked_at` BIGINT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `site_allies` (
+  `id` VARCHAR(140) PRIMARY KEY,
+  `action` VARCHAR(20) NOT NULL DEFAULT 'upsert',
+  `ally_json` LONGTEXT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `updated_at` BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Usuario inicial:
 --   Usuario:    admin
 --   Contraseña: diamanteazul26_$

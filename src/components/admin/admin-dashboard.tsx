@@ -8,6 +8,7 @@ import React, {
   useState,
 } from "react"
 import Link from "next/link"
+import { Handshake } from "lucide-react"
 import {
   ADMIN_IMAGE_SECTIONS,
   type AdminImageSection,
@@ -20,6 +21,8 @@ import {
   type InflatablePackage,
   type ProductCategorySlug,
 } from "@/data/packages"
+import { DEFAULT_ALLY_PARTNERS } from "@/data/allies"
+import { AdminAlliesModule } from "@/components/admin/admin-allies-module"
 
 interface EnrichedSlot extends EditableImageSlot {
   isOverridden: boolean
@@ -27,7 +30,7 @@ interface EnrichedSlot extends EditableImageSlot {
   previewUrl: string
 }
 
-type AdminMainModule = "images" | "products" | "analytics"
+type AdminMainModule = "images" | "products" | "allies" | "analytics"
 
 interface AdminClickStatItem {
   slug: string
@@ -215,6 +218,10 @@ export function AdminDashboard() {
 
   // Click Analytics state
   const [clickItems, setClickItems] = useState<AdminClickStatItem[]>([])
+  const [alliesCount, setAlliesCount] = useState<number>(
+    DEFAULT_ALLY_PARTNERS.length
+  )
+  const [allyCreateTrigger, setAllyCreateTrigger] = useState(0)
   const [loadingClicks, setLoadingClicks] = useState(false)
   const [clickCityFilter, setClickCityFilter] = useState<
     "all" | "lima" | "arequipa"
@@ -320,6 +327,19 @@ export function AdminDashboard() {
     [showToast]
   )
 
+  const fetchAlliesCount = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/allies", { cache: "no-store" })
+      if (!res.ok) return
+      const data = (await res.json()) as { allies?: unknown[] }
+      if (Array.isArray(data.allies)) {
+        setAlliesCount(data.allies.length)
+      }
+    } catch {
+      // Keep default count silently
+    }
+  }, [])
+
   useEffect(() => {
     let mounted = true
     ;(async () => {
@@ -340,7 +360,12 @@ export function AdminDashboard() {
         setStorageMode(data.storageMode)
         setMysqlConfigured(data.mysqlConfigured)
         if (data.authenticated) {
-          await Promise.all([fetchSlots(), fetchProducts(), fetchClicks(false)])
+          await Promise.all([
+            fetchSlots(),
+            fetchProducts(),
+            fetchClicks(false),
+            fetchAlliesCount(),
+          ])
         }
       } catch {
         // Ignore
@@ -351,7 +376,7 @@ export function AdminDashboard() {
     return () => {
       mounted = false
     }
-  }, [fetchSlots, fetchProducts, fetchClicks])
+  }, [fetchSlots, fetchProducts, fetchClicks, fetchAlliesCount])
 
   useEffect(() => {
     if (!authenticated || resettingClicks) return
@@ -399,7 +424,12 @@ export function AdminDashboard() {
       setNewUsername(data.username || loginUser)
       if (data.storageMode) setStorageMode(data.storageMode)
       setLoginPass("")
-      await Promise.all([fetchSlots(), fetchProducts(), fetchClicks()])
+      await Promise.all([
+        fetchSlots(),
+        fetchProducts(),
+        fetchClicks(),
+        fetchAlliesCount(),
+      ])
     } catch {
       setLoginError("No se pudo conectar con el servidor.")
     } finally {
@@ -1080,13 +1110,13 @@ export function AdminDashboard() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold text-[#2D3440] tracking-tight">
-              Administración de Imágenes y Productos
+              Administración del Sitio Web
             </h1>
             <p className="text-sm text-[#6C7686] mt-0.5">
               Sesión iniciada como <strong>{activeUsername}</strong> ·{" "}
-              <strong>{products.length} productos activos</strong> en catálogo y{" "}
-              <strong>{slots.length} imágenes</strong> del sitio (
-              {overriddenCount}{" "}
+              <strong>{products.length} productos activos</strong>,{" "}
+              <strong>{alliesCount} aliados</strong> y{" "}
+              <strong>{slots.length} imágenes</strong> ({overriddenCount}{" "}
               {overriddenCount === 1 ? "modificada" : "modificadas"}).
             </p>
           </div>
@@ -1149,6 +1179,20 @@ export function AdminDashboard() {
             <button
               type="button"
               role="tab"
+              aria-selected={activeModule === "allies"}
+              onClick={() => setActiveModule("allies")}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer inline-flex items-center gap-1.5 ${
+                activeModule === "allies"
+                  ? "bg-[#2D3440] text-white shadow-sm"
+                  : "text-[#5A6577] hover:text-[#2D3440]"
+              }`}
+            >
+              <Handshake size={16} aria-hidden="true" />
+              <span>Aliados ({alliesCount})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeModule === "analytics"}
               onClick={() => {
                 setActiveModule("analytics")
@@ -1164,17 +1208,28 @@ export function AdminDashboard() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveModule("products")
-              openCreateProductModal()
-            }}
-            className="px-5 py-2.5 rounded-full bg-[#2B8EAD] hover:bg-[#237792] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5"
-          >
-            <span className="text-base leading-none">+</span>
-            <span>Agregar nuevo producto</span>
-          </button>
+          {activeModule === "allies" ? (
+            <button
+              type="button"
+              onClick={() => setAllyCreateTrigger((n) => n + 1)}
+              className="px-5 py-2.5 rounded-full bg-[#2B8EAD] hover:bg-[#237792] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <span className="text-base leading-none">+</span>
+              <span>Agregar nuevo aliado</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveModule("products")
+                openCreateProductModal()
+              }}
+              className="px-5 py-2.5 rounded-full bg-[#2B8EAD] hover:bg-[#237792] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <span className="text-base leading-none">+</span>
+              <span>Agregar nuevo producto</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -1639,6 +1694,20 @@ export function AdminDashboard() {
               </div>
             </section>
           )}
+        </div>
+      )}
+
+      {/* ====================================================================
+          MODULE 2B: GESTOR DE ALIADOS (NUESTROS ALIADOS DEL HOME)
+          ==================================================================== */}
+      {activeModule === "allies" && (
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-7">
+          <AdminAlliesModule
+            onShowToast={showToast}
+            onCountChange={setAlliesCount}
+            onSessionExpired={() => setAuthenticated(false)}
+            createTrigger={allyCreateTrigger}
+          />
         </div>
       )}
 
