@@ -23,10 +23,28 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://somosdiamanteazul.com"),
+  applicationName: "Diamante Azul",
   title:
     "Diamante Azul | Alquiler de Juegos Inflables en Lima Moderna y Arequipa",
   description:
     "Alquiler de juegos inflables en Lima Moderna (San Isidro, Miraflores, Surco, San Borja, Magdalena del Mar, Surquillo, San Luis y zonas cercanas) y en la ciudad de Arequipa.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  openGraph: {
+    siteName: "Diamante Azul",
+    type: "website",
+    locale: "es_PE",
+  },
   keywords: [
     "alquiler de juegos inflables en Lima",
     "alquiler de castillos inflables Lima Moderna",
